@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
-<title>SRR FD'S – Fixed Deposit Portfolio</title>
+<title>FD MANAGER – Fixed Deposit Portfolio</title>
 <!-- iOS Web App & PWA Support -->
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-<meta name="apple-mobile-web-app-title" content="SRR FD'S"/>
+<meta name="apple-mobile-web-app-title" content="FD MANAGER"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 <link rel="manifest" href="manifest.json"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -473,6 +473,46 @@ p  { line-height: 1.6; }
 .flatpickr-day:hover {
   background: var(--green-lt) !important;
 }
+
+/* ============================================================
+   CUSTOM BANK / HOLDER MANAGER STYLES
+   ============================================================ */
+.inline-add-link {
+  background: var(--green-lt); color: var(--green-dk);
+  border: none; border-radius: 6px; padding: 3px 9px;
+  font-family: inherit; font-size: .72rem; font-weight: 700;
+  cursor: pointer; transition: background .15s;
+}
+.inline-add-link:hover { background: #bbf7d0; }
+.entity-actions {
+  margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.entity-icon-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--gray-200); background: var(--gray-50);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .82rem; cursor: pointer; transition: background .15s;
+}
+.entity-icon-btn:hover { background: var(--gray-200); }
+.entity-icon-btn.danger { background: var(--red-lt); border-color: transparent; color: var(--red); }
+.color-swatches {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px;
+}
+.color-swatch {
+  width: 28px; height: 28px; border-radius: 999px;
+  border: 2.5px solid #fff; cursor: pointer;
+  box-shadow: 0 0 0 1.5px var(--gray-200);
+  transition: transform .15s, box-shadow .15s;
+}
+.color-swatch.selected {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2.5px var(--gray-900);
+}
+.chart-empty {
+  display: none; height: 100%; width: 100%;
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: var(--gray-400); font-size: .82rem; padding: 16px;
+}
 </style>
 </head>
 <body>
@@ -501,7 +541,7 @@ p  { line-height: 1.6; }
       <rect x="110" y="374" width="292" height="18" rx="5" fill="#facc15"/>
     </svg>
     <div>
-      <div class="logo">SRR FD'S</div>
+      <div class="logo">FD MANAGER</div>
       <div class="subtitle">Fixed Deposit Portfolio</div>
     </div>
   </div>
@@ -552,7 +592,6 @@ p  { line-height: 1.6; }
       <div class="s-sub">Quarterly compounded</div>
     </div>
     <div class="summary-card">
-      <div class="accent-bar" style="background:#9333ea)"></div>
       <div class="accent-bar" style="background:#9333ea"></div>
       <div class="s-label">Est. Maturity</div>
       <div class="s-value" id="dash-maturity">₹0</div>
@@ -604,6 +643,7 @@ p  { line-height: 1.6; }
   <div class="card">
     <div class="chart-wrap">
       <canvas id="bankChart"></canvas>
+      <div class="chart-empty" id="bank-chart-empty">Add a bank and FD to view bank-wise chart</div>
     </div>
   </div>
 
@@ -614,6 +654,7 @@ p  { line-height: 1.6; }
   <div class="card">
     <div class="chart-wrap">
       <canvas id="holderChart"></canvas>
+      <div class="chart-empty" id="holder-chart-empty">Add a holder and FD to view holder-wise chart</div>
     </div>
   </div>
 </div>
@@ -631,36 +672,31 @@ p  { line-height: 1.6; }
     <form id="fdForm" onsubmit="saveFD(event)">
 
       <div class="form-group">
-        <label>FD Holder <span class="req">*</span></label>
-        <select class="form-control" id="f-holder" required>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label style="margin-bottom:0;">FD Holder <span class="req">*</span></label>
+          <button type="button" class="inline-add-link" onclick="openHolderModal(null, true)">+ Add Holder</button>
+        </div>
+        <select class="form-control" id="f-holder" required onchange="onHolderSelectChange()">
           <option value="">— Select Holder —</option>
-          <option value="Rajendra">Rajendra</option>
-          <option value="Sarang">Sarang</option>
-          <option value="Rani">Rani</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Bank Name <span class="req">*</span></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label style="margin-bottom:0;">Bank Name <span class="req">*</span></label>
+          <button type="button" class="inline-add-link" onclick="openBankModal(null, true)">+ Add Bank</button>
+        </div>
         <select class="form-control" id="f-bank" required onchange="onBankChange()">
           <option value="">— Select Bank —</option>
-          <option value="KRISHNA BANK">KRISHNA BANK</option>
-          <option value="SATARA DC BANK">SATARA DC BANK</option>
-          <option value="JAYAWANT BHOSALE BANK">JAYAWANT BHOSALE BANK</option>
         </select>
       </div>
 
-      <div class="form-group" id="rate-group-fixed">
-        <label>Interest Rate (% p.a.)</label>
-        <input class="form-control readonly-display" id="f-rate-fixed" type="text" readonly placeholder="Auto-selected"/>
-      </div>
-
-      <div class="form-group" id="rate-group-jb" style="display:none">
-        <label>Interest Rate <span class="req">*</span></label>
-        <select class="form-control" id="f-rate-jb" onchange="updateTotalPrincipal()">
-          <option value="9">9%</option>
-          <option value="9.5">9.5%</option>
-        </select>
+      <div class="form-group" id="rate-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label style="margin-bottom:0;">Interest Rate (% p.a.) <span class="req">*</span></label>
+          <span id="rate-auto-hint" style="font-size:.7rem;color:var(--green);font-weight:600;display:none;">Bank default applied</span>
+        </div>
+        <input class="form-control" id="f-rate" type="number" min="0.01" max="50" step="0.01" placeholder="e.g. 7.25" required oninput="onRateInput()"/>
       </div>
 
       <div class="form-row">
@@ -726,15 +762,9 @@ p  { line-height: 1.6; }
     </div>
     <select class="form-control" id="filter-bank" style="flex:1;min-width:120px;" onchange="renderFDList()">
       <option value="">All Banks</option>
-      <option value="KRISHNA BANK">Krishna Bank</option>
-      <option value="SATARA DC BANK">Satara DC Bank</option>
-      <option value="JAYAWANT BHOSALE BANK">Jayawant Bhosale</option>
     </select>
     <select class="form-control" id="filter-holder" style="flex:1;min-width:100px;" onchange="renderFDList()">
       <option value="">All Holders</option>
-      <option value="Rajendra">Rajendra</option>
-      <option value="Sarang">Sarang</option>
-      <option value="Rani">Rani</option>
     </select>
   </div>
 
@@ -759,6 +789,7 @@ p  { line-height: 1.6; }
 <div class="page" id="page-banks">
   <div class="section-header" style="margin-top:10px;">
     <h2>🏦 Bank-wise Summary</h2>
+    <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="openBankModal()">+ Add Bank</button>
   </div>
   <div id="bank-cards-container"></div>
 
@@ -779,6 +810,7 @@ p  { line-height: 1.6; }
 <div class="page" id="page-holders">
   <div class="section-header" style="margin-top:10px;">
     <h2>👤 Holder-wise Summary</h2>
+    <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="openHolderModal()">+ Add Holder</button>
   </div>
   <div id="holder-cards-container"></div>
 
@@ -834,7 +866,7 @@ p  { line-height: 1.6; }
     
     <div id="qr-container-wrap" style="text-align:center;">
       <div id="qr-container" style="width:280px;height:280px;margin:10px auto;padding:12px;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;"></div>
-      <div style="font-size:.8rem;color:var(--gray-400);margin-top:12px;line-height:1.4;">Scan this QR code with the SRR FD'S scanner on another device to transfer your fixed deposits</div>
+      <div style="font-size:.8rem;color:var(--gray-400);margin-top:12px;line-height:1.4;">Scan this QR code with the FD MANAGER scanner on another device to transfer your fixed deposits</div>
     </div>
     
     <div id="qr-no-data" style="text-align:center;padding:40px 20px;color:var(--gray-400);display:none;">
@@ -971,32 +1003,158 @@ p  { line-height: 1.6; }
 </div>
 
 <!-- ============================================================
+     ADD / EDIT BANK MODAL
+     ============================================================ -->
+<div class="modal-overlay center-modal" id="bankModal" style="z-index: 550;">
+  <div class="modal-box" style="padding: 22px 20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="modal-title" id="bank-modal-title" style="margin:0;">🏦 Add Bank</div>
+      <button type="button" onclick="closeBankModal()" aria-label="Close" style="background:var(--gray-100);border:none;border-radius:8px;width:32px;height:32px;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <form id="bankForm" onsubmit="saveBank(event)">
+      <div class="form-group">
+        <label>Bank Name <span class="req">*</span></label>
+        <input class="form-control" id="bank-name-input" type="text" maxlength="50" placeholder="e.g. SBI, HDFC Bank, Post Office" required/>
+      </div>
+      <div class="form-group">
+        <label>Default Interest Rate (% p.a. — Optional)</label>
+        <input class="form-control" id="bank-rate-input" type="number" min="0" max="50" step="0.01" placeholder="e.g. 7.25 (leave blank if varies)"/>
+        <div style="font-size:.72rem;color:var(--gray-400);margin-top:4px;">If set, auto-fills when adding FDs (still editable per FD).</div>
+      </div>
+      <div class="form-group">
+        <label>Badge Color</label>
+        <div class="color-swatches" id="bank-color-swatches"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeBankModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="bank-save-btn">Save Bank</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADD / EDIT HOLDER MODAL
+     ============================================================ -->
+<div class="modal-overlay center-modal" id="holderModal" style="z-index: 550;">
+  <div class="modal-box" style="padding: 22px 20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="modal-title" id="holder-modal-title" style="margin:0;">👤 Add FD Holder</div>
+      <button type="button" onclick="closeHolderModal()" aria-label="Close" style="background:var(--gray-100);border:none;border-radius:8px;width:32px;height:32px;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <form id="holderForm" onsubmit="saveHolder(event)">
+      <div class="form-group">
+        <label>Holder Name <span class="req">*</span></label>
+        <input class="form-control" id="holder-name-input" type="text" maxlength="40" placeholder="e.g. Self, Father, Mother" required/>
+      </div>
+      <div class="form-group">
+        <label>Badge Color</label>
+        <div class="color-swatches" id="holder-color-swatches"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeHolderModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="holder-save-btn">Save Holder</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     DELETE BANK / HOLDER CONFIRMATION MODAL
+     ============================================================ -->
+<div class="modal-overlay center-modal" id="entityDeleteModal" style="z-index: 580;">
+  <div class="modal-box" style="padding: 22px 20px;">
+    <div class="modal-title" id="entity-delete-title">Remove Item?</div>
+    <p id="entity-delete-msg" style="font-size:.88rem;color:var(--gray-600);margin-bottom:4px;"></p>
+    <div class="modal-actions" id="entity-delete-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeEntityDeleteModal()">Cancel</button>
+      <button type="button" class="btn btn-danger" id="entity-delete-confirm-btn" onclick="confirmEntityDelete()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
      JAVASCRIPT
      ============================================================ -->
 <script>
 /* ============================================================
    DATA LAYER & CONSTANTS
    ============================================================ */
-const BANKS = {
-  'KRISHNA BANK':         { rates: [7],       color: '#16a34a', abbr: 'KB' },
-  'SATARA DC BANK':       { rates: [6.75],    color: '#2563eb', abbr: 'SDB' },
-  'JAYAWANT BHOSALE BANK':{ rates: [9, 9.5],  color: '#7c3aed', abbr: 'JBB' },
-};
-const HOLDERS = ['Rajendra', 'Sarang', 'Rani'];
-const HOLDER_COLORS = { Rajendra: '#16a34a', Sarang: '#2563eb', Rani: '#d97706' };
-const STORAGE_KEY = 'fd_manager_data_v2';
+const STORAGE_KEY = 'fd_manager_clean_fds_v1';
+const BANKS_KEY   = 'fd_manager_clean_banks_v1';
+const HOLDERS_KEY = 'fd_manager_clean_holders_v1';
+
+const ENTITY_PALETTE = [
+  '#16a34a', '#2563eb', '#d97706', '#7c3aed', '#0891b2',
+  '#dc2626', '#059669', '#4f46e5', '#db2777', '#65a30d'
+];
 
 let fds = [];           // array of FD objects
+let banks = [];         // [{ name, defaultRate, color, abbr }]
+let holders = [];       // [{ name, color, abbr }]
 let editId = null;      // id of FD being edited
 let deleteId = null;    // id of FD pending delete
 let bankChart = null;
 let holderChart = null;
 let maturityFilter = 'all';
+let rateWasAutoFilled = false;
+let lastSelectedHolder = '';
+let lastSelectedBank = '';
+
+// Modal states for Banks / Holders
+let editingBankIdx = -1;
+let selectBankAfterSave = false;
+let selectedBankColor = ENTITY_PALETTE[0];
+
+let editingHolderIdx = -1;
+let selectHolderAfterSave = false;
+let selectedHolderColor = ENTITY_PALETTE[0];
+
+let pendingEntityDelete = null; // { type: 'bank' | 'holder', idx: number }
 
 /* ============================================================
    UTILITIES & DATE PARSING (DD/MM/YYYY)
    ============================================================ */
 const uid = () => 'fd_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function makeAbbr(name) {
+  const clean = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return 'FD';
+  const words = clean.split(' ').filter(Boolean);
+  if (words.length >= 2) {
+    return words.slice(0, 3).map(w => w[0].toUpperCase()).join('');
+  }
+  return clean.slice(0, 2).toUpperCase();
+}
+
+function pickNextColor(list) {
+  const used = new Set((list || []).map(item => item.color));
+  const free = ENTITY_PALETTE.find(c => !used.has(c));
+  return free || ENTITY_PALETTE[(list || []).length % ENTITY_PALETTE.length];
+}
+
+function getBankInfo(bankName) {
+  const key = String(bankName || '').trim().toLowerCase();
+  const found = banks.find(b => b.name.trim().toLowerCase() === key);
+  if (found) return found;
+  return { name: bankName || 'Bank', defaultRate: null, color: '#6b7280', abbr: makeAbbr(bankName) };
+}
+
+function getHolderInfo(holderName) {
+  const key = String(holderName || '').trim().toLowerCase();
+  const found = holders.find(h => h.name.trim().toLowerCase() === key);
+  if (found) return found;
+  return { name: holderName || 'Holder', color: '#6b7280', abbr: makeAbbr(holderName) };
+}
 
 function inr(n) {
   if (isNaN(n) || n === null || n === undefined) return '₹0';
@@ -1075,10 +1233,41 @@ function calcFD(fd) {
 }
 
 /* ============================================================
-   STORAGE
+   STORAGE & DYNAMIC ENTITY SYNC
    ============================================================ */
 function saveToStorage() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(fds));
+}
+
+function saveEntities() {
+  localStorage.setItem(BANKS_KEY, JSON.stringify(banks));
+  localStorage.setItem(HOLDERS_KEY, JSON.stringify(holders));
+}
+
+function syncEntitiesFromFDs() {
+  let changed = false;
+  (fds || []).forEach(fd => {
+    const hName = String(fd.holder || '').trim();
+    if (hName && !holders.some(h => h.name.toLowerCase() === hName.toLowerCase())) {
+      holders.push({
+        name: hName,
+        color: pickNextColor(holders),
+        abbr: makeAbbr(hName)
+      });
+      changed = true;
+    }
+    const bName = String(fd.bank || '').trim();
+    if (bName && !banks.some(b => b.name.toLowerCase() === bName.toLowerCase())) {
+      banks.push({
+        name: bName,
+        defaultRate: fd.rate ? Number(fd.rate) : null,
+        color: pickNextColor(banks),
+        abbr: makeAbbr(bName)
+      });
+      changed = true;
+    }
+  });
+  if (changed) saveEntities();
 }
 
 function loadFromStorage() {
@@ -1086,6 +1275,320 @@ function loadFromStorage() {
     const d = localStorage.getItem(STORAGE_KEY);
     fds = d ? JSON.parse(d) : [];
   } catch(e) { fds = []; }
+
+  try {
+    const b = localStorage.getItem(BANKS_KEY);
+    banks = b ? JSON.parse(b) : [];
+    if (!Array.isArray(banks)) banks = [];
+  } catch(e) { banks = []; }
+
+  try {
+    const h = localStorage.getItem(HOLDERS_KEY);
+    holders = h ? JSON.parse(h) : [];
+    if (!Array.isArray(holders)) holders = [];
+  } catch(e) { holders = []; }
+
+  // Ensure any existing/imported FDs register their banks and holders automatically
+  syncEntitiesFromFDs();
+}
+
+function populateDropdowns() {
+  const fHolder = document.getElementById('f-holder');
+  const fBank   = document.getElementById('f-bank');
+  const filterH = document.getElementById('filter-holder');
+  const filterB = document.getElementById('filter-bank');
+
+  if (fHolder) {
+    const prev = fHolder.value;
+    fHolder.innerHTML = '<option value="">— Select Holder —</option>' +
+      holders.map(h => `<option value="${escapeHtml(h.name)}">${escapeHtml(h.name)}</option>`).join('') +
+      '<option value="__ADD_NEW__">➕ Add New Holder...</option>';
+    if (prev && prev !== '__ADD_NEW__' && holders.some(h => h.name === prev)) {
+      fHolder.value = prev;
+    }
+  }
+
+  if (fBank) {
+    const prev = fBank.value;
+    fBank.innerHTML = '<option value="">— Select Bank —</option>' +
+      banks.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}${b.defaultRate ? ' (' + b.defaultRate + '%)' : ''}</option>`).join('') +
+      '<option value="__ADD_NEW__">➕ Add New Bank...</option>';
+    if (prev && prev !== '__ADD_NEW__' && banks.some(b => b.name === prev)) {
+      fBank.value = prev;
+    }
+  }
+
+  if (filterH) {
+    const prev = filterH.value;
+    filterH.innerHTML = '<option value="">All Holders</option>' +
+      holders.map(h => `<option value="${escapeHtml(h.name)}">${escapeHtml(h.name)}</option>`).join('');
+    filterH.value = holders.some(h => h.name === prev) ? prev : '';
+  }
+
+  if (filterB) {
+    const prev = filterB.value;
+    filterB.innerHTML = '<option value="">All Banks</option>' +
+      banks.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+    filterB.value = banks.some(b => b.name === prev) ? prev : '';
+  }
+}
+
+/* ============================================================
+   CUSTOM BANK & HOLDER MANAGER
+   ============================================================ */
+function renderColorSwatches(containerId, activeColor, onSelectFnName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = ENTITY_PALETTE.map(c =>
+    `<button type="button" class="color-swatch ${c === activeColor ? 'selected' : ''}" style="background:${c};" onclick="${onSelectFnName}('${c}')" aria-label="Color ${c}"></button>`
+  ).join('');
+}
+
+function selectBankColor(c) {
+  selectedBankColor = c;
+  renderColorSwatches('bank-color-swatches', selectedBankColor, 'selectBankColor');
+}
+
+function selectHolderColor(c) {
+  selectedHolderColor = c;
+  renderColorSwatches('holder-color-swatches', selectedHolderColor, 'selectHolderColor');
+}
+
+function openBankModal(idx = null, selectAfter = false) {
+  editingBankIdx = (idx !== null && idx !== undefined && idx >= 0) ? idx : -1;
+  selectBankAfterSave = Boolean(selectAfter);
+
+  const titleEl = document.getElementById('bank-modal-title');
+  const nameEl  = document.getElementById('bank-name-input');
+  const rateEl  = document.getElementById('bank-rate-input');
+  const saveBtn = document.getElementById('bank-save-btn');
+
+  if (editingBankIdx >= 0 && banks[editingBankIdx]) {
+    const b = banks[editingBankIdx];
+    titleEl.textContent = '✏️ Edit Bank';
+    saveBtn.textContent = 'Update Bank';
+    nameEl.value = b.name;
+    rateEl.value = (b.defaultRate !== null && b.defaultRate !== undefined && b.defaultRate > 0) ? String(b.defaultRate) : '';
+    selectedBankColor = b.color || pickNextColor(banks);
+  } else {
+    titleEl.textContent = '🏦 Add Bank';
+    saveBtn.textContent = 'Save Bank';
+    nameEl.value = '';
+    rateEl.value = '';
+    selectedBankColor = pickNextColor(banks);
+  }
+
+  renderColorSwatches('bank-color-swatches', selectedBankColor, 'selectBankColor');
+  document.getElementById('bankModal').classList.add('open');
+  setTimeout(() => nameEl.focus(), 80);
+}
+
+function closeBankModal() {
+  document.getElementById('bankModal').classList.remove('open');
+  editingBankIdx = -1;
+  selectBankAfterSave = false;
+}
+
+function saveBank(e) {
+  e.preventDefault();
+  const nameRaw = String(document.getElementById('bank-name-input').value || '').trim().replace(/\s+/g, ' ');
+  const rateRaw = String(document.getElementById('bank-rate-input').value || '').trim();
+  const defaultRate = rateRaw ? parseFloat(rateRaw) : null;
+
+  if (!nameRaw) { showToast('Please enter a bank name.', 'error'); return; }
+  if (defaultRate !== null && (isNaN(defaultRate) || defaultRate <= 0 || defaultRate > 50)) {
+    showToast('Default interest rate must be between 0.01% and 50%.', 'error');
+    return;
+  }
+
+  const duplicate = banks.some((b, i) => i !== editingBankIdx && b.name.toLowerCase() === nameRaw.toLowerCase());
+  if (duplicate) {
+    showToast('This bank name already exists.', 'error');
+    return;
+  }
+
+  const shouldSelect = selectBankAfterSave;
+
+  if (editingBankIdx >= 0 && banks[editingBankIdx]) {
+    const oldName = banks[editingBankIdx].name;
+    banks[editingBankIdx] = {
+      name: nameRaw,
+      defaultRate: defaultRate,
+      color: selectedBankColor,
+      abbr: makeAbbr(nameRaw)
+    };
+    if (oldName !== nameRaw) {
+      fds.forEach(f => {
+        if (f.bank === oldName) f.bank = nameRaw;
+      });
+      saveToStorage();
+      if (lastSelectedBank === oldName) lastSelectedBank = nameRaw;
+    }
+    saveEntities();
+    closeBankModal();
+    renderAll();
+    const fBankEl = document.getElementById('f-bank');
+    if (fBankEl && (fBankEl.value === oldName || lastSelectedBank === nameRaw)) {
+      fBankEl.value = nameRaw;
+      onBankChange();
+    }
+    showToast('Bank updated!', 'success');
+  } else {
+    banks.push({
+      name: nameRaw,
+      defaultRate: defaultRate,
+      color: selectedBankColor,
+      abbr: makeAbbr(nameRaw)
+    });
+    saveEntities();
+    closeBankModal();
+    renderAll();
+    if (shouldSelect) {
+      const fBankEl = document.getElementById('f-bank');
+      if (fBankEl) {
+        fBankEl.value = nameRaw;
+        onBankChange();
+      }
+    }
+    showToast('Bank added!', 'success');
+  }
+}
+
+function openHolderModal(idx = null, selectAfter = false) {
+  editingHolderIdx = (idx !== null && idx !== undefined && idx >= 0) ? idx : -1;
+  selectHolderAfterSave = Boolean(selectAfter);
+
+  const titleEl = document.getElementById('holder-modal-title');
+  const nameEl  = document.getElementById('holder-name-input');
+  const saveBtn = document.getElementById('holder-save-btn');
+
+  if (editingHolderIdx >= 0 && holders[editingHolderIdx]) {
+    const h = holders[editingHolderIdx];
+    titleEl.textContent = '✏️ Edit FD Holder';
+    saveBtn.textContent = 'Update Holder';
+    nameEl.value = h.name;
+    selectedHolderColor = h.color || pickNextColor(holders);
+  } else {
+    titleEl.textContent = '👤 Add FD Holder';
+    saveBtn.textContent = 'Save Holder';
+    nameEl.value = '';
+    selectedHolderColor = pickNextColor(holders);
+  }
+
+  renderColorSwatches('holder-color-swatches', selectedHolderColor, 'selectHolderColor');
+  document.getElementById('holderModal').classList.add('open');
+  setTimeout(() => nameEl.focus(), 80);
+}
+
+function closeHolderModal() {
+  document.getElementById('holderModal').classList.remove('open');
+  editingHolderIdx = -1;
+  selectHolderAfterSave = false;
+}
+
+function saveHolder(e) {
+  e.preventDefault();
+  const nameRaw = document.getElementById('holder-name-input').value.trim().replace(/\s+/g, ' ');
+  if (!nameRaw) { showToast('Please enter a holder name.', 'error'); return; }
+
+  const duplicate = holders.some((h, i) => i !== editingHolderIdx && h.name.toLowerCase() === nameRaw.toLowerCase());
+  if (duplicate) {
+    showToast('This holder name already exists.', 'error');
+    return;
+  }
+
+  const shouldSelect = selectHolderAfterSave;
+
+  if (editingHolderIdx >= 0 && holders[editingHolderIdx]) {
+    const oldName = holders[editingHolderIdx].name;
+    holders[editingHolderIdx] = {
+      name: nameRaw,
+      color: selectedHolderColor,
+      abbr: makeAbbr(nameRaw)
+    };
+    if (oldName !== nameRaw) {
+      fds.forEach(f => {
+        if (f.holder === oldName) f.holder = nameRaw;
+      });
+      saveToStorage();
+      if (lastSelectedHolder === oldName) lastSelectedHolder = nameRaw;
+    }
+    saveEntities();
+    closeHolderModal();
+    renderAll();
+    const fHolderEl = document.getElementById('f-holder');
+    if (fHolderEl && (fHolderEl.value === oldName || lastSelectedHolder === nameRaw)) {
+      fHolderEl.value = nameRaw;
+    }
+    showToast('Holder updated!', 'success');
+  } else {
+    holders.push({
+      name: nameRaw,
+      color: selectedHolderColor,
+      abbr: makeAbbr(nameRaw)
+    });
+    saveEntities();
+    closeHolderModal();
+    renderAll();
+    if (shouldSelect) {
+      const fHolderEl = document.getElementById('f-holder');
+      if (fHolderEl) {
+        fHolderEl.value = nameRaw;
+        lastSelectedHolder = nameRaw;
+      }
+    }
+    showToast('Holder added!', 'success');
+  }
+}
+
+function promptEntityDelete(type, idx) {
+  const item = type === 'bank' ? banks[idx] : holders[idx];
+  if (!item) return;
+
+  const usedCount = fds.filter(f => (type === 'bank' ? f.bank : f.holder) === item.name).length;
+  const titleEl   = document.getElementById('entity-delete-title');
+  const msgEl     = document.getElementById('entity-delete-msg');
+  const actionsEl = document.getElementById('entity-delete-actions');
+
+  if (usedCount > 0) {
+    pendingEntityDelete = null;
+    titleEl.textContent = type === 'bank' ? '⚠️ Bank In Use' : '⚠️ Holder In Use';
+    msgEl.textContent = `"${item.name}" is linked to ${usedCount} FD record(s). Please delete or update those FDs first before removing it.`;
+    actionsEl.innerHTML = `<button type="button" class="btn btn-primary" onclick="closeEntityDeleteModal()">OK, Got It</button>`;
+  } else {
+    pendingEntityDelete = { type, idx };
+    titleEl.textContent = type === 'bank' ? '🗑️ Remove Bank?' : '🗑️ Remove Holder?';
+    msgEl.textContent = `Remove "${item.name}" from your list?`;
+    actionsEl.innerHTML = `
+      <button type="button" class="btn btn-secondary" onclick="closeEntityDeleteModal()">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmEntityDelete()">Remove</button>`;
+  }
+
+  document.getElementById('entityDeleteModal').classList.add('open');
+}
+
+function closeEntityDeleteModal() {
+  pendingEntityDelete = null;
+  document.getElementById('entityDeleteModal').classList.remove('open');
+}
+
+function confirmEntityDelete() {
+  if (!pendingEntityDelete) {
+    closeEntityDeleteModal();
+    return;
+  }
+  const { type, idx } = pendingEntityDelete;
+  if (type === 'bank' && banks[idx]) {
+    banks.splice(idx, 1);
+    saveEntities();
+    showToast('Bank removed.', 'success');
+  } else if (type === 'holder' && holders[idx]) {
+    holders.splice(idx, 1);
+    saveEntities();
+    showToast('Holder removed.', 'success');
+  }
+  closeEntityDeleteModal();
+  renderAll();
 }
 
 /* ============================================================
@@ -1106,34 +1609,73 @@ function showPage(id, btn) {
 /* ============================================================
    FORM LOGIC
    ============================================================ */
-function onBankChange() {
-  const bank = document.getElementById('f-bank').value;
-  const fixedGroup = document.getElementById('rate-group-fixed');
-  const jbGroup    = document.getElementById('rate-group-jb');
-  const fixedInput = document.getElementById('f-rate-fixed');
-
-  if (!bank) {
-    fixedGroup.style.display = 'block';
-    jbGroup.style.display = 'none';
-    fixedInput.value = '';
-  } else if (bank === 'JAYAWANT BHOSALE BANK') {
-    fixedGroup.style.display = 'none';
-    jbGroup.style.display = 'block';
-  } else {
-    fixedGroup.style.display = 'block';
-    jbGroup.style.display = 'none';
-    fixedInput.value = BANKS[bank].rates[0] + '% p.a.';
+function onHolderSelectChange() {
+  const sel = document.getElementById('f-holder');
+  if (!sel) return;
+  if (sel.value === '__ADD_NEW__') {
+    sel.value = lastSelectedHolder || '';
+    openHolderModal(null, true);
+    return;
   }
+  lastSelectedHolder = sel.value;
+}
+
+function onRateInput() {
+  rateWasAutoFilled = false;
+  const hint = document.getElementById('rate-auto-hint');
+  if (hint) hint.style.display = 'none';
+  updateTotalPrincipal();
+}
+
+function onBankChange() {
+  const bankSelect = document.getElementById('f-bank');
+  const rateInput  = document.getElementById('f-rate');
+  const hint       = document.getElementById('rate-auto-hint');
+  if (!bankSelect || !rateInput) return;
+
+  if (bankSelect.value === '__ADD_NEW__') {
+    bankSelect.value = lastSelectedBank || '';
+    openBankModal(null, true);
+    return;
+  }
+
+  const bankName = bankSelect.value;
+  lastSelectedBank = bankName;
+
+  if (!bankName) {
+    if (rateWasAutoFilled) {
+      rateInput.value = '';
+      rateWasAutoFilled = false;
+    }
+    if (hint) hint.style.display = 'none';
+    updateTotalPrincipal();
+    return;
+  }
+
+  const info = getBankInfo(bankName);
+  const canOverwriteRate = !String(rateInput.value || '').trim() || rateWasAutoFilled;
+
+  if (info && info.defaultRate && info.defaultRate > 0) {
+    if (canOverwriteRate) {
+      rateInput.value = String(info.defaultRate);
+      rateWasAutoFilled = true;
+      if (hint) hint.style.display = 'inline';
+    }
+  } else {
+    if (rateWasAutoFilled) {
+      rateInput.value = '';
+      rateWasAutoFilled = false;
+    }
+    if (hint) hint.style.display = 'none';
+  }
+
   updateTotalPrincipal();
 }
 
 function getCurrentRate() {
-  const bank = document.getElementById('f-bank').value;
-  if (!bank) return null;
-  if (bank === 'JAYAWANT BHOSALE BANK') {
-    return parseFloat(document.getElementById('f-rate-jb').value);
-  }
-  return BANKS[bank].rates[0];
+  const val = document.getElementById('f-rate')?.value;
+  const num = parseFloat(val);
+  return isNaN(num) ? null : num;
 }
 
 function updateTotalPrincipal() {
@@ -1146,7 +1688,7 @@ function updateTotalPrincipal() {
   const rate = getCurrentRate();
   const dep  = document.getElementById('f-deposit-date').value;
   const mat  = document.getElementById('f-maturity-date').value;
-  if (principal > 0 && rate && dep && mat) {
+  if (principal > 0 && rate && rate > 0 && dep && mat) {
     const { maturity } = calcMaturity(principal, rate, dep, mat);
     document.getElementById('f-est-maturity').value = maturity > 0 ? inr(maturity) + ' (est.)' : '₹0';
   } else {
@@ -1159,15 +1701,19 @@ let fpMaturity = null;
 
 function resetForm() {
   editId = null;
+  rateWasAutoFilled = false;
+  lastSelectedHolder = '';
+  lastSelectedBank = '';
   document.getElementById('form-title').textContent = '➕ Add New FD';
   document.getElementById('form-submit-btn').textContent = '💾 SAVE FD';
   document.getElementById('form-cancel-btn').style.display = 'none';
   document.getElementById('fdForm').reset();
   if (fpDeposit) fpDeposit.clear();
   if (fpMaturity) fpMaturity.clear();
-  document.getElementById('f-rate-fixed').value = '';
-  document.getElementById('rate-group-fixed').style.display = 'block';
-  document.getElementById('rate-group-jb').style.display = 'none';
+  const rateInput = document.getElementById('f-rate');
+  if (rateInput) rateInput.value = '';
+  const hint = document.getElementById('rate-auto-hint');
+  if (hint) hint.style.display = 'none';
   document.getElementById('f-total-principal').value = '₹0';
   document.getElementById('f-est-maturity').value = '₹0';
 }
@@ -1179,16 +1725,28 @@ function cancelEdit() {
 function fillEditForm(id) {
   const fd = fds.find(f => f.id === id);
   if (!fd) return;
+  syncEntitiesFromFDs();
+  populateDropdowns();
+
   editId = id;
   document.getElementById('form-title').textContent = '✏️ Edit FD';
   document.getElementById('form-submit-btn').textContent = '💾 UPDATE FD';
   document.getElementById('form-cancel-btn').style.display = '';
-  document.getElementById('f-holder').value = fd.holder;
-  document.getElementById('f-bank').value = fd.bank;
-  onBankChange();
-  if (fd.bank === 'JAYAWANT BHOSALE BANK') {
-    document.getElementById('f-rate-jb').value = fd.rate;
-  }
+
+  const holderEl = document.getElementById('f-holder');
+  const bankEl   = document.getElementById('f-bank');
+  const rateEl   = document.getElementById('f-rate');
+  const hintEl   = document.getElementById('rate-auto-hint');
+
+  holderEl.value = fd.holder;
+  bankEl.value = fd.bank;
+  lastSelectedHolder = fd.holder;
+  lastSelectedBank = fd.bank;
+
+  rateEl.value = fd.rate;
+  rateWasAutoFilled = false;
+  if (hintEl) hintEl.style.display = 'none';
+
   const depStr = fmtDate(fd.depositDate);
   const matStr = fmtDate(fd.maturityDate);
   document.getElementById('f-deposit-date').value = depStr;
@@ -1214,7 +1772,7 @@ function saveFD(e) {
   e.preventDefault();
 
   const holder   = document.getElementById('f-holder').value.trim();
-  const bank     = document.getElementById('f-bank').value;
+  const bank     = document.getElementById('f-bank').value.trim();
   const rate     = getCurrentRate();
   const depRaw   = document.getElementById('f-deposit-date').value.trim();
   const matRaw   = document.getElementById('f-maturity-date').value.trim();
@@ -1224,9 +1782,9 @@ function saveFD(e) {
   const qty      = parseInt(document.getElementById('f-qty').value);
 
   // Validation
-  if (!holder)          { showToast('Please select an FD holder.', 'error'); return; }
-  if (!bank)            { showToast('Please select a bank.', 'error'); return; }
-  if (!rate || rate<=0) { showToast('Please select a valid interest rate.', 'error'); return; }
+  if (!holder || holder === '__ADD_NEW__') { showToast('Please select or add an FD holder.', 'error'); return; }
+  if (!bank   || bank   === '__ADD_NEW__') { showToast('Please select or add a bank.', 'error'); return; }
+  if (!rate || rate <= 0 || rate > 50)     { showToast('Please enter a valid interest rate.', 'error'); return; }
   if (!depRaw || !d1)   { showToast('Please enter a valid deposit date in DD/MM/YYYY format.', 'error'); return; }
   if (!matRaw || !d2)   { showToast('Please enter a valid maturity date in DD/MM/YYYY format.', 'error'); return; }
   if (d2 <= d1)         { showToast('Maturity date must be after deposit date.', 'error'); return; }
@@ -1241,13 +1799,14 @@ function saveFD(e) {
   if (editId) {
     const idx = fds.findIndex(f => f.id === editId);
     if (idx !== -1) fds[idx] = fd;
-    showToast('FD updated successfully! ✓', 'success');
+    showToast('FD updated successfully!', 'success');
   } else {
     fds.push(fd);
-    showToast('FD saved successfully! ✓', 'success');
+    showToast('FD saved successfully!', 'success');
   }
 
   saveToStorage();
+  syncEntitiesFromFDs();
   resetForm();
   renderAll();
 }
@@ -1276,6 +1835,7 @@ function confirmDelete() {
    RENDER ALL
    ============================================================ */
 function renderAll() {
+  populateDropdowns();
   renderDashboard();
   renderFDList();
   renderBanks();
@@ -1418,7 +1978,10 @@ function renderMaturityList() {
   const showList = list.slice(0, 20);
 
   if (showList.length === 0) {
-    container.innerHTML = '<div class="empty-state" style="padding:20px;"><p>No FDs matching this filter.</p></div>';
+    const emptyMsg = fds.length === 0
+      ? 'No Fixed Deposits yet. Tap + Add FD below to add your first FD.'
+      : 'No FDs matching this filter.';
+    container.innerHTML = `<div class="empty-state" style="padding:20px;"><p>${emptyMsg}</p></div>`;
     return;
   }
 
@@ -1442,14 +2005,15 @@ function renderMaturityList() {
     }
 
     const daysText = diff < 0 ? `${Math.abs(diff)} days ago` : diff === 0 ? 'Today' : `${diff} days left`;
+    const bColor = getBankInfo(fd.bank).color || '#6b7280';
     return `
     <div class="maturity-card" style="cursor:pointer;" onclick="fillEditForm('${fd.id}')" title="Tap to view or edit this FD">
-      <div class="mc-icon" style="background:${BANKS[fd.bank]?.color||'#6b7280'}22">
+      <div class="mc-icon" style="background:${bColor}22">
         ${statusIcons[status]}
       </div>
       <div class="mc-body">
-        <div class="mc-name">${fd.holder} &nbsp;<span class="status-pill status-${status}">${statusLabels[status]}</span></div>
-        <div class="mc-bank">${fd.bank} · ${fd.rate}% · Qty: ${fd.qty}</div>
+        <div class="mc-name">${escapeHtml(fd.holder)} &nbsp;<span class="status-pill status-${status}">${statusLabels[status]}</span></div>
+        <div class="mc-bank">${escapeHtml(fd.bank)} · ${fd.rate}% · Qty: ${fd.qty}</div>
         <div class="mc-date">Matures: ${fmtDate(fd.maturityDate)} &nbsp;(${daysText})</div>
       </div>
       <div class="mc-amount">${inr(maturity)}</div>
@@ -1461,21 +2025,42 @@ function renderMaturityList() {
    CHARTS
    ============================================================ */
 function renderBankChart() {
-  const labels = Object.keys(BANKS);
-  const data   = labels.map(b => aggregateAll(fds.filter(f => f.bank === b)).principal);
-  const colors = labels.map(b => BANKS[b].color);
+  const emptyEl = document.getElementById('bank-chart-empty');
+  const canvas  = document.getElementById('bankChart');
+  if (bankChart) { bankChart.destroy(); bankChart = null; }
 
-  if (bankChart) bankChart.destroy();
-  const ctx = document.getElementById('bankChart').getContext('2d');
+  const bankNames = banks.map(b => b.name);
+  const data      = bankNames.map(b => aggregateAll(fds.filter(f => f.bank === b)).principal);
+  const colors    = bankNames.map(b => getBankInfo(b).color);
+  const hasData   = bankNames.length > 0 && data.some(v => v > 0);
+
+  if (!hasData || typeof Chart === 'undefined') {
+    if (canvas) canvas.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'flex';
+    return;
+  }
+  if (canvas) canvas.style.display = 'block';
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  const shortLabels = bankNames.map(n => n.length > 14 ? n.slice(0, 12) + '…' : n);
+  const ctx = canvas.getContext('2d');
   bankChart = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['Krishna Bank', 'Satara DC Bank', 'Jayawant Bhosale'],
+      labels: shortLabels,
       datasets: [{ label: 'Principal (₹)', data, backgroundColor: colors.map(c=>c+'cc'), borderColor: colors, borderWidth: 2, borderRadius: 8 }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => bankNames[items[0].dataIndex] || items[0].label,
+            label: ctx => ' ' + inr(ctx.parsed.y)
+          }
+        }
+      },
       scales: {
         y: { ticks: { callback: v => '₹' + (v>=100000 ? (v/100000).toFixed(1)+'L' : v.toLocaleString('en-IN')), font:{size:10} }, grid: { color: '#f3f4f6' } },
         x: { ticks: { font: { size: 10 } } }
@@ -1485,15 +2070,28 @@ function renderBankChart() {
 }
 
 function renderHolderChart() {
-  const data   = HOLDERS.map(h => aggregateAll(fds.filter(f => f.holder === h)).principal);
-  const colors = HOLDERS.map(h => HOLDER_COLORS[h]);
+  const emptyEl = document.getElementById('holder-chart-empty');
+  const canvas  = document.getElementById('holderChart');
+  if (holderChart) { holderChart.destroy(); holderChart = null; }
 
-  if (holderChart) holderChart.destroy();
-  const ctx = document.getElementById('holderChart').getContext('2d');
+  const holderNames = holders.map(h => h.name);
+  const data        = holderNames.map(h => aggregateAll(fds.filter(f => f.holder === h)).principal);
+  const colors      = holderNames.map(h => getHolderInfo(h).color);
+  const hasData     = holderNames.length > 0 && data.some(v => v > 0);
+
+  if (!hasData || typeof Chart === 'undefined') {
+    if (canvas) canvas.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'flex';
+    return;
+  }
+  if (canvas) canvas.style.display = 'block';
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  const ctx = canvas.getContext('2d');
   holderChart = new Chart(ctx, {
     type: 'doughnut',
     data: {
-      labels: HOLDERS,
+      labels: holderNames,
       datasets: [{ data, backgroundColor: colors.map(c=>c+'cc'), borderColor: colors, borderWidth: 2 }]
     },
     options: {
@@ -1546,20 +2144,19 @@ function renderFDList() {
   }
 
   const statusLabels = { matured:'Matured', 'maturing-soon':'Maturing Soon', 'this-month':'This Month', upcoming:'Upcoming' };
-  const holderColors = { Rajendra: '#16a34a', Sarang: '#2563eb', Rani: '#d97706' };
 
   container.innerHTML = list.map(fd => {
     const { principal, maturity, interest } = calcFD(fd);
     const status = getMaturityStatus(fd);
     const diff   = daysDiff(fd.maturityDate);
     const daysText = diff < 0 ? `${Math.abs(diff)}d ago` : `${diff}d left`;
-    const hColor = holderColors[fd.holder] || '#6b7280';
-    const bColor = BANKS[fd.bank]?.color || '#6b7280';
+    const hColor = getHolderInfo(fd.holder).color || '#6b7280';
+    const bColor = getBankInfo(fd.bank).color || '#6b7280';
     return `
     <div class="fd-card">
       <div class="fd-card-header">
         <div style="display:flex;align-items:center;gap:8px;">
-          <span class="holder-badge" style="background:${hColor}22;color:${hColor}">${fd.holder}</span>
+          <span class="holder-badge" style="background:${hColor}22;color:${hColor}">${escapeHtml(fd.holder)}</span>
           <span class="status-pill status-${status}">${statusLabels[status]}</span>
         </div>
         <span style="font-size:.72rem;color:var(--gray-400)">${daysText}</span>
@@ -1567,7 +2164,7 @@ function renderFDList() {
       <div class="fd-card-body">
         <div class="fd-detail-row">
           <span class="lbl">Bank</span>
-          <span class="val" style="color:${bColor}">${fd.bank}</span>
+          <span class="val" style="color:${bColor}">${escapeHtml(fd.bank)}</span>
         </div>
         <div class="fd-detail-row">
           <span class="lbl">Rate</span>
@@ -1611,29 +2208,41 @@ function renderFDList() {
    ============================================================ */
 function renderBanks() {
   const container = document.getElementById('bank-cards-container');
-  container.innerHTML = Object.entries(BANKS).map(([bank, info]) => {
-    const bankFDs = fds.filter(f => f.bank === bank);
-    const agg = aggregateAll(bankFDs);
-    return `
-    <div class="bank-card">
-      <div class="bank-card-header">
-        <div class="bank-logo" style="background:${info.color}">${info.abbr}</div>
-        <div>
-          <div style="font-weight:700;font-size:.95rem">${bank}</div>
-          <div style="font-size:.72rem;color:var(--gray-400)">${bankFDs.length} record(s) · ${agg.count} FD(s)</div>
-        </div>
-        <div style="margin-left:auto;font-size:.75rem;color:${info.color};font-weight:700;">
-          ${info.rates.map(r=>r+'%').join(' / ')}
-        </div>
-      </div>
-      <div class="bank-card-stats">
-        <div class="bstat"><div class="bs-lbl">Total FDs</div><div class="bs-val">${agg.count}</div></div>
-        <div class="bstat"><div class="bs-lbl">Principal</div><div class="bs-val">${inr(agg.principal)}</div></div>
-        <div class="bstat"><div class="bs-lbl">Est. Interest</div><div class="bs-val" style="color:var(--amber)">${inr(agg.interest)}</div></div>
-        <div class="bstat"><div class="bs-lbl">Est. Maturity</div><div class="bs-val" style="color:var(--green)">${inr(agg.maturity)}</div></div>
-      </div>
+  if (banks.length === 0) {
+    container.innerHTML = `
+    <div class="empty-state" style="padding:36px 18px;background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);margin-bottom:14px;">
+      <svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M3 10l9-7 9 7"/><line x1="12" y1="10" x2="12" y2="21"/><line x1="7" y1="10" x2="7" y2="21"/><line x1="17" y1="10" x2="17" y2="21"/></svg>
+      <h3>No Banks Added Yet</h3>
+      <p style="margin-bottom:14px;">Add your banks (e.g., SBI, HDFC Bank, Post Office) to organize Fixed Deposits bank-wise.</p>
+      <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="openBankModal()">+ Add Your First Bank</button>
     </div>`;
-  }).join('');
+  } else {
+    container.innerHTML = banks.map((info, idx) => {
+      const bankFDs = fds.filter(f => f.bank === info.name);
+      const agg = aggregateAll(bankFDs);
+      const rateBadge = info.defaultRate ? `${info.defaultRate}% default` : 'Custom rate';
+      return `
+      <div class="bank-card">
+        <div class="bank-card-header">
+          <div class="bank-logo" style="background:${info.color}">${escapeHtml(info.abbr || makeAbbr(info.name))}</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:.95rem;word-break:break-word;">${escapeHtml(info.name)}</div>
+            <div style="font-size:.72rem;color:var(--gray-400)">${bankFDs.length} record(s) · ${agg.count} FD(s) · <span style="color:${info.color};font-weight:600;">${rateBadge}</span></div>
+          </div>
+          <div class="entity-actions">
+            <button type="button" class="entity-icon-btn" onclick="openBankModal(${idx})" title="Edit Bank" aria-label="Edit Bank">✏️</button>
+            <button type="button" class="entity-icon-btn danger" onclick="promptEntityDelete('bank', ${idx})" title="Remove Bank" aria-label="Remove Bank">🗑️</button>
+          </div>
+        </div>
+        <div class="bank-card-stats">
+          <div class="bstat"><div class="bs-lbl">Total FDs</div><div class="bs-val">${agg.count}</div></div>
+          <div class="bstat"><div class="bs-lbl">Principal</div><div class="bs-val">${inr(agg.principal)}</div></div>
+          <div class="bstat"><div class="bs-lbl">Est. Interest</div><div class="bs-val" style="color:var(--amber)">${inr(agg.interest)}</div></div>
+          <div class="bstat"><div class="bs-lbl">Est. Maturity</div><div class="bs-val" style="color:var(--green)">${inr(agg.maturity)}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
 
   const gt = aggregateAll(fds);
   document.getElementById('gt-fds').textContent      = gt.count;
@@ -1647,30 +2256,41 @@ function renderBanks() {
    ============================================================ */
 function renderHolders() {
   const container = document.getElementById('holder-cards-container');
-  const holderColors = { Rajendra: '#16a34a', Sarang: '#2563eb', Rani: '#d97706' };
-  const holderIcons  = { Rajendra: 'RJ', Sarang: 'SG', Rani: 'RN' };
-
-  container.innerHTML = HOLDERS.map(holder => {
-    const hFDs = fds.filter(f => f.holder === holder);
-    const agg  = aggregateAll(hFDs);
-    const color = holderColors[holder];
-    return `
-    <div class="bank-card">
-      <div class="bank-card-header">
-        <div class="bank-logo" style="background:${color}">${holderIcons[holder]}</div>
-        <div>
-          <div style="font-weight:700;font-size:.95rem">${holder}</div>
-          <div style="font-size:.72rem;color:var(--gray-400)">${hFDs.length} record(s) · ${agg.count} FD(s)</div>
-        </div>
-      </div>
-      <div class="bank-card-stats">
-        <div class="bstat"><div class="bs-lbl">Total FDs</div><div class="bs-val">${agg.count}</div></div>
-        <div class="bstat"><div class="bs-lbl">Principal</div><div class="bs-val">${inr(agg.principal)}</div></div>
-        <div class="bstat"><div class="bs-lbl">Est. Interest</div><div class="bs-val" style="color:var(--amber)">${inr(agg.interest)}</div></div>
-        <div class="bstat"><div class="bs-lbl">Est. Maturity</div><div class="bs-val" style="color:var(--green)">${inr(agg.maturity)}</div></div>
-      </div>
+  if (holders.length === 0) {
+    container.innerHTML = `
+    <div class="empty-state" style="padding:36px 18px;background:var(--white);border-radius:var(--radius);box-shadow:var(--card-shadow);margin-bottom:14px;">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <h3>No FD Holders Added Yet</h3>
+      <p style="margin-bottom:14px;">Add account holders or family members (e.g., Self, Spouse, Parents) to track FDs holder-wise.</p>
+      <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="openHolderModal()">+ Add Your First Holder</button>
     </div>`;
-  }).join('');
+  } else {
+    container.innerHTML = holders.map((info, idx) => {
+      const hFDs = fds.filter(f => f.holder === info.name);
+      const agg  = aggregateAll(hFDs);
+      const color = info.color || '#16a34a';
+      return `
+      <div class="bank-card">
+        <div class="bank-card-header">
+          <div class="bank-logo" style="background:${color}">${escapeHtml(info.abbr || makeAbbr(info.name))}</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:.95rem;word-break:break-word;">${escapeHtml(info.name)}</div>
+            <div style="font-size:.72rem;color:var(--gray-400)">${hFDs.length} record(s) · ${agg.count} FD(s)</div>
+          </div>
+          <div class="entity-actions">
+            <button type="button" class="entity-icon-btn" onclick="openHolderModal(${idx})" title="Edit Holder" aria-label="Edit Holder">✏️</button>
+            <button type="button" class="entity-icon-btn danger" onclick="promptEntityDelete('holder', ${idx})" title="Remove Holder" aria-label="Remove Holder">🗑️</button>
+          </div>
+        </div>
+        <div class="bank-card-stats">
+          <div class="bstat"><div class="bs-lbl">Total FDs</div><div class="bs-val">${agg.count}</div></div>
+          <div class="bstat"><div class="bs-lbl">Principal</div><div class="bs-val">${inr(agg.principal)}</div></div>
+          <div class="bstat"><div class="bs-lbl">Est. Interest</div><div class="bs-val" style="color:var(--amber)">${inr(agg.interest)}</div></div>
+          <div class="bstat"><div class="bs-lbl">Est. Maturity</div><div class="bs-val" style="color:var(--green)">${inr(agg.maturity)}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
 
   const gt = aggregateAll(fds);
   document.getElementById('ht-fds').textContent      = gt.count;
@@ -1684,10 +2304,11 @@ function renderHolders() {
    ============================================================ */
 function exportCSV() {
   if (fds.length === 0) { showToast('No FDs to export.', 'error'); return; }
+  const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const headers = ['Holder','Bank','Rate (%)','Deposit Date','Maturity Date','FD Amount','Quantity','Total Principal','Est Interest','Est Maturity'];
   const rows = fds.map(fd => {
     const { principal, maturity, interest } = calcFD(fd);
-    return [fd.holder, fd.bank, fd.rate, fd.depositDate, fd.maturityDate, fd.amount, fd.qty, principal, interest, maturity].join(',');
+    return [csvCell(fd.holder), csvCell(fd.bank), fd.rate, csvCell(fd.depositDate), csvCell(fd.maturityDate), fd.amount, fd.qty, principal, interest, maturity].join(',');
   });
   const csv = [headers.join(','), ...rows].join('\n');
   downloadFile('fd_manager_export.csv', csv, 'text/csv');
@@ -1706,13 +2327,14 @@ function importJSON(e) {
   const reader = new FileReader();
   reader.onload = function(ev) {
     try {
-      const data = JSON.parse(ev.target.result);
-      if (!Array.isArray(data)) throw new Error('Invalid format');
-      if (!confirm(`Import ${data.length} FD record(s)? This will REPLACE all current data.`)) return;
-      fds = data;
-      saveToStorage();
-      renderAll();
-      showToast(`Imported ${data.length} FD record(s)!`, 'success');
+      const importedList = unpackFDData(ev.target.result);
+      if (!importedList || importedList.length === 0) throw new Error('Empty');
+      pendingImportList = importedList;
+      const countEl  = document.getElementById('import-fd-count');
+      const amountEl = document.getElementById('import-investment-amount');
+      if (countEl) countEl.textContent = importedList.length;
+      if (amountEl) amountEl.textContent = inr(importedList.reduce((s, f) => s + (f.amount * f.qty), 0));
+      openImportConfirmModal();
     } catch(err) {
       showToast('Invalid JSON backup file.', 'error');
     }
@@ -2241,11 +2863,12 @@ function executePortfolioImport() {
 
   const count = pendingImportList.length;
   fds = pendingImportList;
+  syncEntitiesFromFDs();
   saveToStorage();
   renderAll();
 
   closeImportConfirmModal();
-  showToast('Successfully transferred ' + count + ' FD' + (count > 1 ? 's' : '') + '! ✓', 'success');
+  showToast('Successfully transferred ' + count + ' FD' + (count > 1 ? 's' : '') + '!', 'success');
 }
 
 /* ============================================================
@@ -2255,7 +2878,7 @@ function showToast(msg, type = 'default') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
   toast.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
-  toast.innerHTML = (type==='success'?'✓ ':type==='error'?'✕ ':'') + msg;
+  toast.textContent = (type==='success'?'✓ ':type==='error'?'✕ ':'') + msg;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
 }
@@ -2317,6 +2940,15 @@ document.getElementById('scanModal').addEventListener('click', function(e) {
 });
 document.getElementById('qrImportConfirmModal').addEventListener('click', function(e) {
   if (e.target === this) closeImportConfirmModal();
+});
+document.getElementById('bankModal').addEventListener('click', function(e) {
+  if (e.target === this) closeBankModal();
+});
+document.getElementById('holderModal').addEventListener('click', function(e) {
+  if (e.target === this) closeHolderModal();
+});
+document.getElementById('entityDeleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeEntityDeleteModal();
 });
 </script>
 </body>

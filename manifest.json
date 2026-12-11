@@ -1,6 +1,6 @@
 {
-  "name": "SRR FD'S",
-  "short_name": "SRR FD'S",
+  "name": "FD MANAGER",
+  "short_name": "FD MANAGER",
   "description": "Fixed Deposit Portfolio Manager",
   "start_url": "./index.html",
   "display": "standalone",

@@ -24,7 +24,7 @@ jobs:
 
       - name: Initialize & Sync iOS Project
         run: |
-          npx cap init "SRR FD'S" "com.fdmanager.app" --web-dir "web_ios_deploy"
+          npx cap init "FD MANAGER" "com.fdmanager.app" --web-dir "web_ios_deploy"
           npx cap add ios
 
       - name: Build Xcode Project
@@ -37,10 +37,10 @@ jobs:
           mkdir -p build/Payload
           cp -r ~/Library/Developer/Xcode/DerivedData/App-*/Build/Products/Debug-iphoneos/App.app build/Payload/
           cd build
-          zip -r SRR-FDS-debug.ipa Payload
+          zip -r FD-Manager-debug.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SRR-FDS-debug-ipa
-          path: build/SRR-FDS-debug.ipa
+          name: FD-Manager-debug-ipa
+          path: build/FD-Manager-debug.ipa

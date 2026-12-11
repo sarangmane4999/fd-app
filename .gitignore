@@ -27,3 +27,11 @@ desktop.ini
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*credentials*.json
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+screen_test_*.png
