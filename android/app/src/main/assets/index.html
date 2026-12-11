@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>SRR FD'S – Fixed Deposit Portfolio</title>
+<!-- iOS Web App & PWA Support -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="SRR FD'S"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="jsqr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green:      #16a34a;
+  --green-lt:   #dcfce7;
+  --green-dk:   #14532d;
+  --blue:       #2563eb;
+  --blue-lt:    #dbeafe;
+  --amber:      #d97706;
+  --amber-lt:   #fef3c7;
+  --red:        #dc2626;
+  --red-lt:     #fee2e2;
+  --gray-50:    #f9fafb;
+  --gray-100:   #f3f4f6;
+  --gray-200:   #e5e7eb;
+  --gray-400:   #9ca3af;
+  --gray-600:   #4b5563;
+  --gray-700:   #374151;
+  --gray-900:   #111827;
+  --white:      #ffffff;
+  --card-shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  --radius:     14px;
+  --nav-h:      64px;
+}
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  min-height: 100vh;
+  padding-bottom: var(--nav-h);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+h1 { font-size: 1.5rem; font-weight: 800; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 600; }
+p  { line-height: 1.6; }
+.text-sm { font-size: .82rem; }
+.text-xs { font-size: .72rem; }
+.text-muted { color: var(--gray-400); }
+.text-green  { color: var(--green); }
+.text-blue   { color: var(--blue); }
+.text-amber  { color: var(--amber); }
+.text-red    { color: var(--red); }
+.fw-700 { font-weight: 700; }
+.fw-600 { font-weight: 600; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.page { display: none; padding: 16px 16px 8px; max-width: 560px; margin: 0 auto; }
+.page.active { display: block; }
+.top-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.top-bar .logo { font-size: 1.3rem; font-weight: 800; color: var(--green); }
+.top-bar .subtitle { font-size: .75rem; color: var(--gray-400); font-weight: 500; }
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  height: var(--nav-h);
+  background: var(--white);
+  border-top: 1px solid var(--gray-200);
+  display: flex;
+  box-shadow: 0 -2px 12px rgba(0,0,0,.07);
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: .65rem; font-weight: 500;
+  color: var(--gray-400); transition: color .2s;
+  padding: 6px 2px;
+}
+.nav-btn svg { width: 22px; height: 22px; stroke-width: 1.8; }
+.nav-btn.active { color: var(--green); }
+.nav-btn.active svg { stroke: var(--green); }
+.nav-btn:not(.active) svg { stroke: var(--gray-400); }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.summary-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  position: relative; overflow: hidden;
+}
+.summary-card .accent-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.summary-card .s-label { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-400); margin-bottom: 6px; }
+.summary-card .s-value { font-size: 1.15rem; font-weight: 800; color: var(--gray-900); line-height: 1.2; }
+.summary-card .s-sub   { font-size: .7rem; color: var(--gray-400); margin-top: 4px; }
+
+/* ============================================================
+   SECTION HEADER
+   ============================================================ */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; margin-top: 6px;
+}
+.section-header h2 { font-size: 1rem; }
+.badge {
+  background: var(--green-lt); color: var(--green-dk);
+  font-size: .68rem; font-weight: 700; padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ============================================================
+   FORM
+   ============================================================ */
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block; font-size: .78rem; font-weight: 600;
+  color: var(--gray-700); margin-bottom: 5px;
+}
+.form-group label span.req { color: var(--red); }
+.form-control {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 10px; font-family: inherit; font-size: .9rem;
+  color: var(--gray-900); background: var(--white);
+  outline: none; transition: border-color .2s, box-shadow .2s;
+  appearance: none; -webkit-appearance: none;
+}
+.form-control:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,.12); }
+.form-control:disabled { background: var(--gray-100); color: var(--gray-600); }
+.form-control.readonly-display {
+  background: var(--green-lt); border-color: transparent;
+  color: var(--green-dk); font-weight: 700;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 20px; border-radius: 10px; border: none;
+  font-family: inherit; font-size: .88rem; font-weight: 600;
+  cursor: pointer; transition: all .18s; text-decoration: none;
+}
+.btn-primary { background: var(--green); color: #fff; width: 100%; padding: 14px; font-size: .95rem; }
+.btn-primary:hover { background: #15803d; }
+.btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-danger { background: var(--red-lt); color: var(--red); }
+.btn-danger:hover { background: #fca5a5; }
+.btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+.btn-outline:hover { background: var(--green-lt); }
+.btn-sm { padding: 7px 12px; font-size: .75rem; border-radius: 7px; }
+.btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 8px; }
+
+/* ============================================================
+   FD RECORD CARDS
+   ============================================================ */
+.fd-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--card-shadow); margin-bottom: 12px;
+  overflow: hidden;
+}
+.fd-card-header {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.fd-card-header .holder-badge {
+  font-size: .72rem; font-weight: 700; padding: 3px 10px;
+  border-radius: 999px; text-transform: uppercase; letter-spacing: .04em;
+}
+.fd-card-body { padding: 12px 16px; }
+.fd-detail-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 0; border-bottom: 1px solid var(--gray-100);
+  font-size: .82rem;
+}
+.fd-detail-row:last-child { border-bottom: none; }
+.fd-detail-row .lbl { color: var(--gray-400); font-weight: 500; }
+.fd-detail-row .val { font-weight: 600; color: var(--gray-900); text-align: right; }
+.fd-card-footer {
+  padding: 10px 16px;
+  background: var(--gray-50);
+  display: flex; gap: 8px; justify-content: flex-end;
+}
+.status-pill {
+  font-size: .65rem; font-weight: 700; padding: 2px 8px;
+  border-radius: 999px; text-transform: uppercase; letter-spacing: .05em;
+}
+.status-matured      { background: var(--red-lt); color: var(--red); }
+.status-maturing-soon { background: var(--amber-lt); color: var(--amber); }
+.status-upcoming     { background: var(--green-lt); color: var(--green-dk); }
+.status-this-month   { background: var(--blue-lt); color: var(--blue); }
+
+/* ============================================================
+   BANK / HOLDER TABLE CARDS
+   ============================================================ */
+.bank-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--card-shadow); margin-bottom: 14px; overflow: hidden;
+}
+.bank-card-header {
+  padding: 13px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.bank-logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: .85rem; color: #fff;
+  flex-shrink: 0;
+}
+.bank-card-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 14px;
+  border-top: 1px solid var(--gray-100);
+}
+.bstat { }
+.bstat .bs-lbl { font-size: .65rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: .04em; }
+.bstat .bs-val { font-size: .92rem; font-weight: 700; color: var(--gray-900); margin-top: 2px; }
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filter-bar {
+  display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.filter-bar .form-control { flex: 1; min-width: 100px; padding: 9px 12px; font-size: .8rem; }
+.search-wrap { position: relative; flex: 2; min-width: 160px; }
+.search-wrap input { padding-left: 36px; }
+.search-wrap svg {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; stroke: var(--gray-400); stroke-width: 2;
+  fill: none; pointer-events: none;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  text-align: center; padding: 50px 20px;
+  color: var(--gray-400);
+}
+.empty-state svg { width: 64px; height: 64px; margin-bottom: 14px; stroke: var(--gray-200); stroke-width: 1.5; fill: none; }
+.empty-state h3 { font-size: .95rem; color: var(--gray-600); margin-bottom: 6px; }
+.empty-state p { font-size: .8rem; }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(2px);
+  align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--white); border-radius: 20px 20px 0 0;
+  padding: 24px 20px; width: 100%; max-width: 560px;
+  max-height: 90vh; overflow-y: auto;
+  animation: slideUp .25s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-container {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none; width: calc(100% - 32px); max-width: 480px;
+}
+.toast {
+  background: var(--gray-900); color: #fff;
+  padding: 12px 18px; border-radius: 10px;
+  font-size: .83rem; font-weight: 500;
+  box-shadow: 0 4px 20px rgba(0,0,0,.25);
+  animation: toastIn .25s ease, toastOut .3s ease 2.5s forwards;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.success { background: var(--green); }
+.toast.error   { background: var(--red); }
+@keyframes toastIn  { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; pointer-events: none; } }
+
+/* ============================================================
+   GRAND TOTAL ROW
+   ============================================================ */
+.grand-total-card {
+  background: linear-gradient(135deg, var(--green) 0%, #15803d 100%);
+  border-radius: var(--radius); padding: 16px;
+  color: #fff; margin-bottom: 14px;
+}
+.grand-total-card .gt-label { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.grand-total-card .gt-value { font-size: 1.1rem; font-weight: 800; margin-top: 2px; }
+.grand-total-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ============================================================
+   MATURITY SECTION
+   ============================================================ */
+.maturity-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--card-shadow); margin-bottom: 10px;
+  padding: 13px 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.maturity-card .mc-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 1.1rem;
+}
+.maturity-card .mc-body { flex: 1; min-width: 0; }
+.maturity-card .mc-name { font-size: .85rem; font-weight: 700; }
+.maturity-card .mc-bank { font-size: .72rem; color: var(--gray-400); }
+.maturity-card .mc-date { font-size: .72rem; color: var(--gray-600); }
+.maturity-card .mc-amount { font-size: .88rem; font-weight: 700; color: var(--green); text-align: right; flex-shrink: 0; }
+
+/* ============================================================
+   CHART CONTAINER
+   ============================================================ */
+.chart-wrap {
+  position: relative; height: 200px; margin-top: 8px;
+}
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider { height: 1px; background: var(--gray-100); margin: 16px 0; }
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.mt-4  { margin-top: 4px; }
+.mt-8  { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-0  { margin-bottom: 0; }
+.flex  { display: flex; }
+.gap-8 { gap: 8px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.w-full { width: 100%; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(min-width: 600px) {
+  .page { padding: 20px 20px 10px; }
+  .summary-card .s-value { font-size: 1.3rem; }
+}
+
+/* ============================================================
+   QR & SCANNER MODAL STYLES (CENTERED IN APP)
+   ============================================================ */
+.modal-overlay.center-modal {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px;
+}
+.modal-overlay.center-modal .modal-box {
+  border-radius: 24px !important;
+  max-width: 440px !important;
+  margin: auto !important;
+  animation: modalScaleIn 0.22s ease !important;
+}
+@keyframes modalScaleIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+#qr-scanner-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0f172a;
+  min-height: 270px;
+  height: 270px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#qr-scanner-wrap video {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.scan-laser-line {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent, #22c55e, #4ade80, #22c55e, transparent);
+  box-shadow: 0 0 10px #22c55e, 0 0 4px #4ade80;
+  border-radius: 2px;
+  animation: laserScan 2s infinite ease-in-out;
+}
+@keyframes laserScan {
+  0%   { top: 10px; opacity: 0.3; }
+  50%  { top: calc(100% - 12px); opacity: 1; }
+  100% { top: 10px; opacity: 0.3; }
+}
+#scanner-status { margin-top:12px; font-size:.82rem; font-weight:600; text-align:center; min-height:20px; }
+
+/* ============================================================
+   DATE PICKER & FLATPICKR STYLING
+   ============================================================ */
+.date-input-wrap { position: relative; }
+.date-input-wrap input { padding-right: 38px; cursor: pointer; }
+.date-input-wrap .cal-icon {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; stroke: var(--gray-400); stroke-width: 2;
+}
+.flatpickr-calendar {
+  border-radius: 14px !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15) !important;
+  border: 1px solid var(--gray-200) !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.flatpickr-day.selected, .flatpickr-day.selected:hover, .flatpickr-day.selected:focus {
+  background: var(--green) !important;
+  border-color: var(--green) !important;
+}
+.flatpickr-day.today {
+  border-color: var(--green) !important;
+}
+.flatpickr-day:hover {
+  background: var(--green-lt) !important;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP BAR
+     ============================================================ -->
+<div class="top-bar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <svg width="34" height="34" viewBox="0 0 512 512" style="border-radius:8px;flex-shrink:0;">
+      <rect width="512" height="512" rx="108" fill="#064e3b"/>
+      <polygon points="256,120 130,195 382,195" fill="#facc15"/>
+      <polygon points="256,142 156,190 356,190" fill="#022c22"/>
+      <circle cx="256" cy="168" r="12" fill="#facc15"/>
+      <rect x="140" y="200" width="232" height="18" rx="4" fill="#facc15"/>
+      <rect x="154" y="222" width="46" height="8" rx="2" fill="#facc15"/>
+      <rect x="160" y="224" width="34" height="120" rx="4" fill="#facc15"/>
+      <rect x="154" y="340" width="46" height="8" rx="2" fill="#facc15"/>
+      <rect x="233" y="222" width="46" height="8" rx="2" fill="#facc15"/>
+      <rect x="239" y="224" width="34" height="120" rx="4" fill="#facc15"/>
+      <rect x="233" y="340" width="46" height="8" rx="2" fill="#facc15"/>
+      <rect x="312" y="222" width="46" height="8" rx="2" fill="#facc15"/>
+      <rect x="318" y="224" width="34" height="120" rx="4" fill="#facc15"/>
+      <rect x="312" y="340" width="46" height="8" rx="2" fill="#facc15"/>
+      <rect x="130" y="354" width="252" height="16" rx="4" fill="#facc15"/>
+      <rect x="110" y="374" width="292" height="18" rx="5" fill="#facc15"/>
+    </svg>
+    <div>
+      <div class="logo">SRR FD'S</div>
+      <div class="subtitle">Fixed Deposit Portfolio</div>
+    </div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;">
+    <button class="btn btn-outline btn-sm" onclick="openQRGenModal()" style="display:flex;align-items:center;gap:5px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h2v2h-2zm4 0h3v3h-3zm0 4h-2v3h5v-3h-1z"/></svg>
+      QR
+    </button>
+    <button class="btn btn-outline btn-sm" onclick="openScanModal()" style="display:flex;align-items:center;gap:5px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7V1h-6M1 7V1h6M23 17v6h-6M1 17v6h6"/><line x1="1" y1="12" x2="23" y2="12"/></svg>
+      Scanner
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     PAGE 1: DASHBOARD
+     ============================================================ -->
+<div class="page active" id="page-dashboard">
+  <div class="section-header" style="margin-top:10px;">
+    <h2>Overview</h2>
+    <span class="badge" id="totalFDsBadge">0 FDs</span>
+  </div>
+
+  <!-- Summary cards 2x2 -->
+  <div class="card-grid-2">
+    <div class="summary-card">
+      <div class="accent-bar" style="background:var(--green)"></div>
+      <div class="s-label">Total FDs</div>
+      <div class="s-value" id="dash-total-fds">0</div>
+      <div class="s-sub">All holders &amp; banks</div>
+    </div>
+    <div class="summary-card">
+      <div class="accent-bar" style="background:var(--blue)"></div>
+      <div class="s-label">Total Principal</div>
+      <div class="s-value" id="dash-principal">₹0</div>
+      <div class="s-sub">Est. investment</div>
+    </div>
+    <div class="summary-card">
+      <div class="accent-bar" style="background:var(--amber)"></div>
+      <div class="s-label">Est. Interest</div>
+      <div class="s-value" id="dash-interest">₹0</div>
+      <div class="s-sub">Quarterly compounded</div>
+    </div>
+    <div class="summary-card">
+      <div class="accent-bar" style="background:#9333ea)"></div>
+      <div class="accent-bar" style="background:#9333ea"></div>
+      <div class="s-label">Est. Maturity</div>
+      <div class="s-value" id="dash-maturity">₹0</div>
+      <div class="s-sub">Principal + Interest</div>
+    </div>
+  </div>
+
+  <!-- Maturity Tracker -->
+  <div class="section-header">
+    <h2>📅 Maturity Tracker</h2>
+  </div>
+
+  <div class="card-grid-2" style="margin-bottom:14px;">
+    <div class="summary-card" id="mat-card-matured" style="cursor:pointer;" onclick="showMaturityFilter('matured')">
+      <div class="accent-bar" style="background:var(--red)"></div>
+      <div class="s-label">Matured</div>
+      <div class="s-value text-red" id="count-matured">0</div>
+    </div>
+    <div class="summary-card" id="mat-card-soon" style="cursor:pointer;" onclick="showMaturityFilter('maturing-soon')">
+      <div class="accent-bar" style="background:var(--amber)"></div>
+      <div class="s-label">Maturing Soon</div>
+      <div class="s-value text-amber" id="count-soon">0</div>
+      <div class="s-sub">Within 30 days</div>
+    </div>
+    <div class="summary-card" id="mat-card-this-month" style="cursor:pointer;" onclick="showMaturityFilter('this-month')">
+      <div class="accent-bar" style="background:var(--blue)"></div>
+      <div class="s-label">This Month</div>
+      <div class="s-value text-blue" id="count-this-month">0</div>
+    </div>
+    <div class="summary-card" id="mat-card-upcoming" style="cursor:pointer;" onclick="showMaturityFilter('upcoming')">
+      <div class="accent-bar" style="background:var(--green)"></div>
+      <div class="s-label">Upcoming</div>
+      <div class="s-value text-green" id="count-upcoming">0</div>
+    </div>
+  </div>
+
+  <div id="maturity-list-wrap">
+    <div class="section-header">
+      <h2 id="maturity-list-title">Upcoming Maturities</h2>
+      <button class="btn btn-secondary btn-sm" onclick="showMaturityFilter('all')" id="maturity-show-all-btn" style="display:none">Show All</button>
+    </div>
+    <div id="maturity-list"></div>
+  </div>
+
+  <!-- Chart -->
+  <div class="section-header" style="margin-top:4px;">
+    <h2>📊 Bank-wise Principal</h2>
+  </div>
+  <div class="card">
+    <div class="chart-wrap">
+      <canvas id="bankChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Holder Chart -->
+  <div class="section-header">
+    <h2>👤 Holder-wise Principal</h2>
+  </div>
+  <div class="card">
+    <div class="chart-wrap">
+      <canvas id="holderChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE 2: ADD / EDIT FD
+     ============================================================ -->
+<div class="page" id="page-add">
+  <div class="section-header" style="margin-top:10px;">
+    <h2 id="form-title">➕ Add New FD</h2>
+    <button class="btn btn-secondary btn-sm" id="form-cancel-btn" onclick="cancelEdit()" style="display:none">Cancel</button>
+  </div>
+
+  <div class="card">
+    <form id="fdForm" onsubmit="saveFD(event)">
+
+      <div class="form-group">
+        <label>FD Holder <span class="req">*</span></label>
+        <select class="form-control" id="f-holder" required>
+          <option value="">— Select Holder —</option>
+          <option value="Rajendra">Rajendra</option>
+          <option value="Sarang">Sarang</option>
+          <option value="Rani">Rani</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Bank Name <span class="req">*</span></label>
+        <select class="form-control" id="f-bank" required onchange="onBankChange()">
+          <option value="">— Select Bank —</option>
+          <option value="KRISHNA BANK">KRISHNA BANK</option>
+          <option value="SATARA DC BANK">SATARA DC BANK</option>
+          <option value="JAYAWANT BHOSALE BANK">JAYAWANT BHOSALE BANK</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="rate-group-fixed">
+        <label>Interest Rate (% p.a.)</label>
+        <input class="form-control readonly-display" id="f-rate-fixed" type="text" readonly placeholder="Auto-selected"/>
+      </div>
+
+      <div class="form-group" id="rate-group-jb" style="display:none">
+        <label>Interest Rate <span class="req">*</span></label>
+        <select class="form-control" id="f-rate-jb" onchange="updateTotalPrincipal()">
+          <option value="9">9%</option>
+          <option value="9.5">9.5%</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Deposit Date <span class="req">*</span></label>
+          <div class="date-input-wrap">
+            <input class="form-control" id="f-deposit-date" type="text" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" required onchange="updateTotalPrincipal()"/>
+            <svg class="cal-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Maturity Date <span class="req">*</span></label>
+          <div class="date-input-wrap">
+            <input class="form-control" id="f-maturity-date" type="text" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" required onchange="updateTotalPrincipal()"/>
+            <svg class="cal-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>FD Amount (₹) <span class="req">*</span></label>
+          <input class="form-control" id="f-amount" type="number" min="1" step="1" placeholder="e.g. 100000" required oninput="updateTotalPrincipal()"/>
+        </div>
+        <div class="form-group">
+          <label>Quantity <span class="req">*</span></label>
+          <input class="form-control" id="f-qty" type="number" min="1" step="1" placeholder="1" value="1" required oninput="updateTotalPrincipal()"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Total Principal (Auto)</label>
+        <input class="form-control readonly-display" id="f-total-principal" type="text" readonly placeholder="₹0"/>
+      </div>
+
+      <div class="form-group">
+        <label>Est. Maturity Amount (Auto)</label>
+        <input class="form-control readonly-display" id="f-est-maturity" type="text" readonly placeholder="₹0" style="background:var(--blue-lt);color:var(--blue);"/>
+      </div>
+
+
+      <button type="submit" class="btn btn-primary" id="form-submit-btn">
+        💾 SAVE FD
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE 3: ALL FDs
+     ============================================================ -->
+<div class="page" id="page-fds">
+  <div class="section-header" style="margin-top:10px;">
+    <h2>📋 All Fixed Deposits</h2>
+    <span class="badge" id="fds-count-badge">0</span>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="form-control" id="search-input" type="text" placeholder="Search FDs…" oninput="renderFDList()"/>
+    </div>
+    <select class="form-control" id="filter-bank" style="flex:1;min-width:120px;" onchange="renderFDList()">
+      <option value="">All Banks</option>
+      <option value="KRISHNA BANK">Krishna Bank</option>
+      <option value="SATARA DC BANK">Satara DC Bank</option>
+      <option value="JAYAWANT BHOSALE BANK">Jayawant Bhosale</option>
+    </select>
+    <select class="form-control" id="filter-holder" style="flex:1;min-width:100px;" onchange="renderFDList()">
+      <option value="">All Holders</option>
+      <option value="Rajendra">Rajendra</option>
+      <option value="Sarang">Sarang</option>
+      <option value="Rani">Rani</option>
+    </select>
+  </div>
+
+  <div class="filter-bar" style="margin-top:-6px;">
+    <select class="form-control" id="sort-by" style="flex:1;" onchange="renderFDList()">
+      <option value="">Sort: Default</option>
+      <option value="deposit-asc">Deposit Date ↑</option>
+      <option value="deposit-desc">Deposit Date ↓</option>
+      <option value="maturity-asc">Maturity Date ↑</option>
+      <option value="maturity-desc">Maturity Date ↓</option>
+      <option value="amount-desc">Amount ↓</option>
+      <option value="amount-asc">Amount ↑</option>
+    </select>
+  </div>
+
+  <div id="fd-list-container"></div>
+</div>
+
+<!-- ============================================================
+     PAGE 4: BANKS
+     ============================================================ -->
+<div class="page" id="page-banks">
+  <div class="section-header" style="margin-top:10px;">
+    <h2>🏦 Bank-wise Summary</h2>
+  </div>
+  <div id="bank-cards-container"></div>
+
+  <div class="section-header"><h2>Grand Total</h2></div>
+  <div class="grand-total-card">
+    <div class="grand-total-grid">
+      <div><div class="gt-label">Total FDs</div><div class="gt-value" id="gt-fds">0</div></div>
+      <div><div class="gt-label">Total Principal</div><div class="gt-value" id="gt-principal">₹0</div></div>
+      <div><div class="gt-label">Est. Interest</div><div class="gt-value" id="gt-interest">₹0</div></div>
+      <div><div class="gt-label">Est. Maturity</div><div class="gt-value" id="gt-maturity">₹0</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE 5: HOLDERS
+     ============================================================ -->
+<div class="page" id="page-holders">
+  <div class="section-header" style="margin-top:10px;">
+    <h2>👤 Holder-wise Summary</h2>
+  </div>
+  <div id="holder-cards-container"></div>
+
+  <div class="section-header"><h2>Grand Total</h2></div>
+  <div class="grand-total-card">
+    <div class="grand-total-grid">
+      <div><div class="gt-label">Total FDs</div><div class="gt-value" id="ht-fds">0</div></div>
+      <div><div class="gt-label">Total Principal</div><div class="gt-value" id="ht-principal">₹0</div></div>
+      <div><div class="gt-label">Est. Interest</div><div class="gt-value" id="ht-interest">₹0</div></div>
+      <div><div class="gt-label">Est. Maturity</div><div class="gt-value" id="ht-maturity">₹0</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     BOTTOM NAVIGATION
+     ============================================================ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" onclick="showPage('add',this)">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Add FD
+  </button>
+  <button class="nav-btn" onclick="showPage('fds',this)">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    All FDs
+  </button>
+  <button class="nav-btn" onclick="showPage('banks',this)">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M3 10l9-7 9 7"/><line x1="12" y1="10" x2="12" y2="21"/><line x1="7" y1="10" x2="7" y2="21"/><line x1="17" y1="10" x2="17" y2="21"/></svg>
+    Banks
+  </button>
+  <button class="nav-btn" onclick="showPage('holders',this)">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    Holders
+  </button>
+</nav>
+
+<!-- ============================================================
+     QR GENERATE MODAL (SINGLE QR - CENTERED)
+     ============================================================ -->
+<div class="modal-overlay center-modal" id="qrGenModal">
+  <div class="modal-box" style="padding:22px 20px 24px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="modal-title" style="margin:0;">📤 Portfolio QR</div>
+        <span class="badge" id="qr-count-badge">0 FDs</span>
+      </div>
+      <button onclick="closeQRGenModal()" style="background:var(--gray-100);border:none;border-radius:8px;width:32px;height:32px;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    
+    <div id="qr-container-wrap" style="text-align:center;">
+      <div id="qr-container" style="width:280px;height:280px;margin:10px auto;padding:12px;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;"></div>
+      <div style="font-size:.8rem;color:var(--gray-400);margin-top:12px;line-height:1.4;">Scan this QR code with the SRR FD'S scanner on another device to transfer your fixed deposits</div>
+    </div>
+    
+    <div id="qr-no-data" style="text-align:center;padding:40px 20px;color:var(--gray-400);display:none;">
+      <p style="font-size:.9rem;font-weight:600;color:var(--gray-600);">No FD records found.</p>
+      <p style="font-size:.8rem;margin-top:4px;">Add a fixed deposit first to generate a QR code.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCANNER MODAL (SINGLE QR - CENTERED)
+     ============================================================ -->
+<div class="modal-overlay center-modal" id="scanModal">
+  <div class="modal-box" style="padding:22px 20px 24px; position:relative;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="modal-title" style="margin:0;">📷 Scan QR Code</div>
+      <button onclick="closeScanModal()" aria-label="Close" style="background:var(--gray-100);border:none;border-radius:8px;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    
+    <div id="qr-scanner-wrap">
+      <video id="scanner-video" playsinline muted autoplay style="display:none;"></video>
+      <canvas id="scanner-canvas" style="display:none;"></canvas>
+      
+      <!-- Scan Target Overlay (visible when camera running) -->
+      <div id="scanner-reticle" style="position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:3;">
+        <div style="position:relative; width:190px; height:190px; border-radius:18px; box-shadow:0 0 0 4000px rgba(0,0,0,0.45); border:1.5px solid rgba(255,255,255,0.4);">
+          <!-- 4 corner brackets -->
+          <div style="position:absolute; top:-2px; left:-2px; width:22px; height:22px; border-top:3.5px solid #22c55e; border-left:3.5px solid #22c55e; border-top-left-radius:14px;"></div>
+          <div style="position:absolute; top:-2px; right:-2px; width:22px; height:22px; border-top:3.5px solid #22c55e; border-right:3.5px solid #22c55e; border-top-right-radius:14px;"></div>
+          <div style="position:absolute; bottom:-2px; left:-2px; width:22px; height:22px; border-bottom:3.5px solid #22c55e; border-left:3.5px solid #22c55e; border-bottom-left-radius:14px;"></div>
+          <div style="position:absolute; bottom:-2px; right:-2px; width:22px; height:22px; border-bottom:3.5px solid #22c55e; border-right:3.5px solid #22c55e; border-bottom-right-radius:14px;"></div>
+          <!-- Animated Laser Line -->
+          <div class="scan-laser-line"></div>
+        </div>
+      </div>
+
+      <!-- Friendly Idle State (before camera is turned on) -->
+      <div id="scanner-idle-state" style="color:#94a3b8; text-align:center; padding:20px; z-index:2;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-bottom:8px; opacity:0.85;">
+          <path d="M23 7V1h-6M1 7V1h6M23 17v6h-6M1 17v6h6"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 12h4"/>
+        </svg>
+        <div style="font-size:.88rem; font-weight:600; color:#e2e8f0;">Camera Ready</div>
+        <div style="font-size:.76rem; color:#94a3b8; margin-top:4px;">Tap Start Camera or upload a photo below</div>
+      </div>
+    </div>
+    
+    <div id="scanner-status" style="margin-top:12px;font-size:.82rem;font-weight:600;text-align:center;min-height:20px;color:var(--gray-400);">Point camera at the QR code, or upload from gallery</div>
+    
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary w-full" id="scan-start-btn" onclick="startScanner()">▶ Start Camera</button>
+      <button class="btn btn-secondary w-full" id="scan-stop-btn" onclick="stopScanner()" style="display:none;">⏹ Stop Camera</button>
+    </div>
+
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-outline w-full" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#f8fafc;border-color:var(--gray-200);font-weight:600;color:var(--gray-700);" onclick="document.getElementById('qr-gallery-input').click()">
+        🖼️ Upload QR from Gallery
+      </button>
+      <input type="file" id="qr-gallery-input" accept="image/*" style="display:none;" onchange="onGalleryFileSelected(event)">
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DELETE CONFIRMATION MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-title">🗑️ Delete FD?</div>
+    <p style="font-size:.88rem;color:var(--gray-600);">
+      This will permanently remove this FD record and update all totals. This action cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete FD</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PREMIUM QR PORTFOLIO IMPORT CONFIRMATION MODAL
+     ============================================================ -->
+<div class="modal-overlay center-modal" id="qrImportConfirmModal" style="z-index: 600;">
+  <div class="modal-box" style="padding: 24px 20px 22px; max-width: 420px; width: 100%;">
+    <!-- Top Row: Stylized Icon & Close Button -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <div style="width:42px; height:42px; border-radius:12px; background:var(--green-lt); display:flex; align-items:center; justify-content:center; color:var(--green);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </div>
+      <button type="button" onclick="closeImportConfirmModal()" aria-label="Close" style="background:var(--gray-100); border:none; border-radius:8px; width:32px; height:32px; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--gray-600); transition:background 0.2s;">✕</button>
+    </div>
+
+    <!-- Title -->
+    <div style="font-size:1.35rem; font-weight:800; color:var(--gray-900); margin-bottom:18px; letter-spacing:-0.02em;">Import Portfolio</div>
+
+    <!-- Two Premium Summary Cards Side by Side -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px;">
+      <!-- Card 1: Fixed Deposits -->
+      <div style="background:#ffffff; border:1px solid var(--gray-200); border-radius:16px; padding:15px 14px; box-shadow:0 1px 3px rgba(0,0,0,0.04); position:relative;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span style="font-size:0.68rem; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.06em;">FIXED DEPOSITS</span>
+          <div style="width:26px; height:26px; border-radius:8px; background:var(--green-lt); display:flex; align-items:center; justify-content:center; color:var(--green);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+        </div>
+        <div id="import-fd-count" style="font-size:1.6rem; font-weight:800; color:var(--gray-900); line-height:1.1;">0</div>
+      </div>
+
+      <!-- Card 2: Total Investment -->
+      <div style="background:#ffffff; border:1px solid var(--gray-200); border-radius:16px; padding:15px 14px; box-shadow:0 1px 3px rgba(0,0,0,0.04); position:relative;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span style="font-size:0.68rem; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.06em;">TOTAL INVESTMENT</span>
+          <div style="width:26px; height:26px; border-radius:8px; background:var(--green-lt); display:flex; align-items:center; justify-content:center; color:var(--green);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12M6 8h12M6 13l7.5 8M6 13h4.5a4.5 4.5 0 0 0 0-9H6"/></svg>
+          </div>
+        </div>
+        <div id="import-investment-amount" style="font-size:1.25rem; font-weight:800; color:var(--green); line-height:1.2; word-break:break-word;">₹0</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons Side by Side -->
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-secondary" onclick="closeImportConfirmModal()" style="flex:1; padding:13px 14px; font-size:0.92rem; font-weight:600; border-radius:12px; background:#ffffff; border:1.5px solid var(--gray-200); color:var(--gray-700); cursor:pointer;">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary" onclick="executePortfolioImport()" style="flex:1.2; padding:13px 14px; font-size:0.92rem; font-weight:700; border-radius:12px; background:var(--green); color:#ffffff; box-shadow:0 2px 10px rgba(22,163,74,0.3); border:none; cursor:pointer;">
+        Import Portfolio
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   DATA LAYER & CONSTANTS
+   ============================================================ */
+const BANKS = {
+  'KRISHNA BANK':         { rates: [7],       color: '#16a34a', abbr: 'KB' },
+  'SATARA DC BANK':       { rates: [6.75],    color: '#2563eb', abbr: 'SDB' },
+  'JAYAWANT BHOSALE BANK':{ rates: [9, 9.5],  color: '#7c3aed', abbr: 'JBB' },
+};
+const HOLDERS = ['Rajendra', 'Sarang', 'Rani'];
+const HOLDER_COLORS = { Rajendra: '#16a34a', Sarang: '#2563eb', Rani: '#d97706' };
+const STORAGE_KEY = 'fd_manager_data_v2';
+
+let fds = [];           // array of FD objects
+let editId = null;      // id of FD being edited
+let deleteId = null;    // id of FD pending delete
+let bankChart = null;
+let holderChart = null;
+let maturityFilter = 'all';
+
+/* ============================================================
+   UTILITIES & DATE PARSING (DD/MM/YYYY)
+   ============================================================ */
+const uid = () => 'fd_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+
+function inr(n) {
+  if (isNaN(n) || n === null || n === undefined) return '₹0';
+  return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+
+function parseDate(str) {
+  if (!str) return null;
+  if (str instanceof Date && !isNaN(str.getTime())) return str;
+  str = String(str).trim();
+  // Match DD/MM/YYYY or DD-MM-YYYY
+  let m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) {
+    const d  = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10) - 1;
+    const y  = parseInt(m[3], 10);
+    const dt = new Date(y, mo, d);
+    if (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === d) {
+      return dt;
+    }
+  }
+  // Match YYYY-MM-DD or YYYY/MM/DD
+  m = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) {
+    const y  = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10) - 1;
+    const d  = parseInt(m[3], 10);
+    const dt = new Date(y, mo, d);
+    if (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === d) {
+      return dt;
+    }
+  }
+  const dt = new Date(str);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function fmtDate(str) {
+  if (!str) return '—';
+  const dt = parseDate(str);
+  if (!dt) return str;
+  const d  = String(dt.getDate()).padStart(2, '0');
+  const mo = String(dt.getMonth() + 1).padStart(2, '0');
+  const y  = dt.getFullYear();
+  return `${d}/${mo}/${y}`;
+}
+
+function daysDiff(dateStr, from) {
+  const d1 = from ? new Date(from) : new Date(); d1.setHours(0,0,0,0);
+  const d2 = parseDate(dateStr);
+  if (!d2) return 0;
+  d2.setHours(0,0,0,0);
+  return Math.round((d2 - d1) / 86400000);
+}
+
+/* ============================================================
+   CALCULATION ENGINE
+   ============================================================ */
+function calcMaturity(principal, rate, depositDate, maturityDate) {
+  if (!principal || !rate || !depositDate || !maturityDate) return { maturity: 0, interest: 0 };
+  const d1 = parseDate(depositDate);
+  const d2 = parseDate(maturityDate);
+  if (!d1 || !d2) return { maturity: 0, interest: 0 };
+  const days = (d2 - d1) / 86400000;
+  if (days <= 0) return { maturity: 0, interest: 0 };
+  const T = days / 365;
+  const R = rate;
+  const A = principal * Math.pow(1 + R / 400, 4 * T);
+  const interest = A - principal;
+  return { maturity: Math.round(A), interest: Math.round(interest) };
+}
+
+function calcFD(fd) {
+  const principal = fd.amount * fd.qty;
+  const { maturity, interest } = calcMaturity(principal, fd.rate, fd.depositDate, fd.maturityDate);
+  return { principal, maturity, interest };
+}
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(fds));
+}
+
+function loadFromStorage() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    fds = d ? JSON.parse(d) : [];
+  } catch(e) { fds = []; }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'fds')       renderFDList();
+  if (id === 'banks')     renderBanks();
+  if (id === 'holders')   renderHolders();
+  if (id === 'add' && !editId) resetForm();
+}
+
+/* ============================================================
+   FORM LOGIC
+   ============================================================ */
+function onBankChange() {
+  const bank = document.getElementById('f-bank').value;
+  const fixedGroup = document.getElementById('rate-group-fixed');
+  const jbGroup    = document.getElementById('rate-group-jb');
+  const fixedInput = document.getElementById('f-rate-fixed');
+
+  if (!bank) {
+    fixedGroup.style.display = 'block';
+    jbGroup.style.display = 'none';
+    fixedInput.value = '';
+  } else if (bank === 'JAYAWANT BHOSALE BANK') {
+    fixedGroup.style.display = 'none';
+    jbGroup.style.display = 'block';
+  } else {
+    fixedGroup.style.display = 'block';
+    jbGroup.style.display = 'none';
+    fixedInput.value = BANKS[bank].rates[0] + '% p.a.';
+  }
+  updateTotalPrincipal();
+}
+
+function getCurrentRate() {
+  const bank = document.getElementById('f-bank').value;
+  if (!bank) return null;
+  if (bank === 'JAYAWANT BHOSALE BANK') {
+    return parseFloat(document.getElementById('f-rate-jb').value);
+  }
+  return BANKS[bank].rates[0];
+}
+
+function updateTotalPrincipal() {
+  const amount = parseFloat(document.getElementById('f-amount').value) || 0;
+  const qty    = parseInt(document.getElementById('f-qty').value) || 0;
+  const principal = amount * qty;
+  document.getElementById('f-total-principal').value = principal > 0 ? inr(principal) : '₹0';
+
+  // Est. maturity preview
+  const rate = getCurrentRate();
+  const dep  = document.getElementById('f-deposit-date').value;
+  const mat  = document.getElementById('f-maturity-date').value;
+  if (principal > 0 && rate && dep && mat) {
+    const { maturity } = calcMaturity(principal, rate, dep, mat);
+    document.getElementById('f-est-maturity').value = maturity > 0 ? inr(maturity) + ' (est.)' : '₹0';
+  } else {
+    document.getElementById('f-est-maturity').value = '₹0';
+  }
+}
+
+let fpDeposit = null;
+let fpMaturity = null;
+
+function resetForm() {
+  editId = null;
+  document.getElementById('form-title').textContent = '➕ Add New FD';
+  document.getElementById('form-submit-btn').textContent = '💾 SAVE FD';
+  document.getElementById('form-cancel-btn').style.display = 'none';
+  document.getElementById('fdForm').reset();
+  if (fpDeposit) fpDeposit.clear();
+  if (fpMaturity) fpMaturity.clear();
+  document.getElementById('f-rate-fixed').value = '';
+  document.getElementById('rate-group-fixed').style.display = 'block';
+  document.getElementById('rate-group-jb').style.display = 'none';
+  document.getElementById('f-total-principal').value = '₹0';
+  document.getElementById('f-est-maturity').value = '₹0';
+}
+
+function cancelEdit() {
+  resetForm();
+}
+
+function fillEditForm(id) {
+  const fd = fds.find(f => f.id === id);
+  if (!fd) return;
+  editId = id;
+  document.getElementById('form-title').textContent = '✏️ Edit FD';
+  document.getElementById('form-submit-btn').textContent = '💾 UPDATE FD';
+  document.getElementById('form-cancel-btn').style.display = '';
+  document.getElementById('f-holder').value = fd.holder;
+  document.getElementById('f-bank').value = fd.bank;
+  onBankChange();
+  if (fd.bank === 'JAYAWANT BHOSALE BANK') {
+    document.getElementById('f-rate-jb').value = fd.rate;
+  }
+  const depStr = fmtDate(fd.depositDate);
+  const matStr = fmtDate(fd.maturityDate);
+  document.getElementById('f-deposit-date').value = depStr;
+  document.getElementById('f-maturity-date').value = matStr;
+  if (fpDeposit) fpDeposit.setDate(depStr, false);
+  if (fpMaturity) fpMaturity.setDate(matStr, false);
+  document.getElementById('f-amount').value = fd.amount;
+  document.getElementById('f-qty').value = fd.qty;
+  updateTotalPrincipal();
+
+  // Switch to Add page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-add').classList.add('active');
+  document.querySelectorAll('.nav-btn')[1].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   SAVE FD
+   ============================================================ */
+function saveFD(e) {
+  e.preventDefault();
+
+  const holder   = document.getElementById('f-holder').value.trim();
+  const bank     = document.getElementById('f-bank').value;
+  const rate     = getCurrentRate();
+  const depRaw   = document.getElementById('f-deposit-date').value.trim();
+  const matRaw   = document.getElementById('f-maturity-date').value.trim();
+  const d1       = parseDate(depRaw);
+  const d2       = parseDate(matRaw);
+  const amount   = parseFloat(document.getElementById('f-amount').value);
+  const qty      = parseInt(document.getElementById('f-qty').value);
+
+  // Validation
+  if (!holder)          { showToast('Please select an FD holder.', 'error'); return; }
+  if (!bank)            { showToast('Please select a bank.', 'error'); return; }
+  if (!rate || rate<=0) { showToast('Please select a valid interest rate.', 'error'); return; }
+  if (!depRaw || !d1)   { showToast('Please enter a valid deposit date in DD/MM/YYYY format.', 'error'); return; }
+  if (!matRaw || !d2)   { showToast('Please enter a valid maturity date in DD/MM/YYYY format.', 'error'); return; }
+  if (d2 <= d1)         { showToast('Maturity date must be after deposit date.', 'error'); return; }
+  if (!amount || amount <= 0) { showToast('FD amount must be greater than zero.', 'error'); return; }
+  if (!qty || qty <= 0)       { showToast('Quantity must be at least 1.', 'error'); return; }
+
+  const depDate = fmtDate(depRaw);
+  const matDate = fmtDate(matRaw);
+
+  const fd = { id: editId || uid(), holder, bank, rate, depositDate: depDate, maturityDate: matDate, amount, qty, createdAt: editId ? (fds.find(f=>f.id===editId)?.createdAt||Date.now()) : Date.now() };
+
+  if (editId) {
+    const idx = fds.findIndex(f => f.id === editId);
+    if (idx !== -1) fds[idx] = fd;
+    showToast('FD updated successfully! ✓', 'success');
+  } else {
+    fds.push(fd);
+    showToast('FD saved successfully! ✓', 'success');
+  }
+
+  saveToStorage();
+  resetForm();
+  renderAll();
+}
+
+/* ============================================================
+   DELETE FD
+   ============================================================ */
+function promptDelete(id) {
+  deleteId = id;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal() {
+  deleteId = null;
+  document.getElementById('deleteModal').classList.remove('open');
+}
+function confirmDelete() {
+  if (!deleteId) return;
+  fds = fds.filter(f => f.id !== deleteId);
+  saveToStorage();
+  closeDeleteModal();
+  renderAll();
+  showToast('FD deleted.', 'success');
+}
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll() {
+  renderDashboard();
+  renderFDList();
+  renderBanks();
+  renderHolders();
+  generateSingleQR();
+}
+
+/* ============================================================
+   AGGREGATE HELPERS
+   ============================================================ */
+function aggregateAll(list) {
+  return list.reduce((acc, fd) => {
+    const { principal, maturity, interest } = calcFD(fd);
+    acc.count    += fd.qty;
+    acc.principal += principal;
+    acc.maturity  += maturity;
+    acc.interest  += interest;
+    return acc;
+  }, { count: 0, principal: 0, maturity: 0, interest: 0 });
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const agg = aggregateAll(fds);
+  document.getElementById('dash-total-fds').textContent = agg.count;
+  document.getElementById('dash-principal').textContent = inr(agg.principal);
+  document.getElementById('dash-interest').textContent  = inr(agg.interest);
+  document.getElementById('dash-maturity').textContent  = inr(agg.maturity);
+  document.getElementById('totalFDsBadge').textContent  = fds.length + ' Records';
+
+  renderMaturityTracker();
+  renderBankChart();
+  renderHolderChart();
+}
+
+/* ============================================================
+   MATURITY TRACKER
+   ============================================================ */
+function getMaturityStatus(fd) {
+  const diff = daysDiff(fd.maturityDate);
+  const now  = new Date(); now.setHours(0,0,0,0);
+  const mat  = parseDate(fd.maturityDate);
+  if (!mat) return 'upcoming';
+  mat.setHours(0,0,0,0);
+  if (diff < 0) return 'matured';
+  if (diff <= 30) return 'maturing-soon';
+  if (mat.getMonth() === now.getMonth() && mat.getFullYear() === now.getFullYear()) return 'this-month';
+  return 'upcoming';
+}
+
+function matchesMaturityFilter(fd, filter) {
+  const diff = daysDiff(fd.maturityDate);
+  const now  = new Date(); now.setHours(0,0,0,0);
+  const mat  = parseDate(fd.maturityDate);
+  if (!mat) return filter === 'upcoming' || filter === 'all';
+  mat.setHours(0,0,0,0);
+
+  if (filter === 'all') return true;
+  if (filter === 'matured') return diff < 0;
+  if (filter === 'this-month') {
+    return diff >= 0 && mat.getMonth() === now.getMonth() && mat.getFullYear() === now.getFullYear();
+  }
+  if (filter === 'maturing-soon' || filter === 'soon') {
+    return diff >= 0 && diff <= 30;
+  }
+  if (filter === 'upcoming') {
+    return diff > 30;
+  }
+  return true;
+}
+
+function showMaturityFilter(filter) {
+  maturityFilter = filter;
+  const btn = document.getElementById('maturity-show-all-btn');
+  const titles = {
+    all: 'All Maturities',
+    matured: 'Matured FDs',
+    'maturing-soon': 'Maturing Soon (≤30 days)',
+    'soon': 'Maturing Soon (≤30 days)',
+    'this-month': 'Maturing This Month',
+    upcoming: 'Upcoming FDs'
+  };
+  document.getElementById('maturity-list-title').textContent = titles[filter] || 'FD Maturities';
+  btn.style.display = filter === 'all' ? 'none' : '';
+
+  // Visually highlight active summary card
+  ['matured', 'soon', 'this-month', 'upcoming'].forEach(k => {
+    const el = document.getElementById('mat-card-' + k);
+    if (el) el.style.outline = 'none';
+  });
+  const activeKey = (filter === 'maturing-soon' || filter === 'soon') ? 'soon' : filter;
+  const activeCard = document.getElementById('mat-card-' + activeKey);
+  if (activeCard && filter !== 'all') {
+    const borderColors = {
+      matured: 'var(--red)',
+      soon: 'var(--amber)',
+      'this-month': 'var(--blue)',
+      upcoming: 'var(--green)'
+    };
+    activeCard.style.outline = `2px solid ${borderColors[activeKey] || 'var(--green)'}`;
+    activeCard.style.outlineOffset = '-1px';
+  }
+
+  renderMaturityList();
+  const wrap = document.getElementById('maturity-list-wrap');
+  if (wrap) {
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function renderMaturityTracker() {
+  const countMatured   = fds.filter(f => matchesMaturityFilter(f, 'matured')).length;
+  const countSoon      = fds.filter(f => matchesMaturityFilter(f, 'maturing-soon')).length;
+  const countThisMonth = fds.filter(f => matchesMaturityFilter(f, 'this-month')).length;
+  const countUpcoming  = fds.filter(f => matchesMaturityFilter(f, 'upcoming')).length;
+
+  document.getElementById('count-matured').textContent    = countMatured;
+  document.getElementById('count-soon').textContent       = countSoon;
+  document.getElementById('count-this-month').textContent = countThisMonth;
+  document.getElementById('count-upcoming').textContent   = countUpcoming;
+
+  renderMaturityList();
+}
+
+function renderMaturityList() {
+  const container = document.getElementById('maturity-list');
+  let list = [...fds];
+  if (maturityFilter !== 'all') {
+    list = list.filter(fd => matchesMaturityFilter(fd, maturityFilter));
+  } else {
+    // Show all, sorted by maturity date
+    list.sort((a,b) => (parseDate(a.maturityDate) || 0) - (parseDate(b.maturityDate) || 0));
+    // prioritize maturing-soon then this-month then upcoming then matured
+    const order = { 'maturing-soon':0, 'this-month':1, upcoming:2, matured:3 };
+    list.sort((a,b) => (order[getMaturityStatus(a)] ?? 9) - (order[getMaturityStatus(b)] ?? 9));
+  }
+  // Show in dashboard
+  const showList = list.slice(0, 20);
+
+  if (showList.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="padding:20px;"><p>No FDs matching this filter.</p></div>';
+    return;
+  }
+
+  const statusLabels = { matured:'Matured', 'maturing-soon':'Maturing Soon', 'this-month':'This Month', upcoming:'Upcoming' };
+  const statusIcons  = { matured:'🔴', 'maturing-soon':'🟡', 'this-month':'🔵', upcoming:'🟢' };
+
+  container.innerHTML = showList.map(fd => {
+    const { maturity } = calcFD(fd);
+    const diff = daysDiff(fd.maturityDate);
+    let status = getMaturityStatus(fd);
+
+    // When the user specifically selects a filter, ensure the badge and icon match that filter view:
+    if (maturityFilter === 'maturing-soon' || maturityFilter === 'soon') {
+      status = 'maturing-soon'; // Always display in orange
+    } else if (maturityFilter === 'this-month') {
+      status = 'this-month'; // Always display in blue
+    } else if (maturityFilter === 'matured') {
+      status = 'matured';
+    } else if (maturityFilter === 'upcoming') {
+      status = 'upcoming';
+    }
+
+    const daysText = diff < 0 ? `${Math.abs(diff)} days ago` : diff === 0 ? 'Today' : `${diff} days left`;
+    return `
+    <div class="maturity-card" style="cursor:pointer;" onclick="fillEditForm('${fd.id}')" title="Tap to view or edit this FD">
+      <div class="mc-icon" style="background:${BANKS[fd.bank]?.color||'#6b7280'}22">
+        ${statusIcons[status]}
+      </div>
+      <div class="mc-body">
+        <div class="mc-name">${fd.holder} &nbsp;<span class="status-pill status-${status}">${statusLabels[status]}</span></div>
+        <div class="mc-bank">${fd.bank} · ${fd.rate}% · Qty: ${fd.qty}</div>
+        <div class="mc-date">Matures: ${fmtDate(fd.maturityDate)} &nbsp;(${daysText})</div>
+      </div>
+      <div class="mc-amount">${inr(maturity)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+function renderBankChart() {
+  const labels = Object.keys(BANKS);
+  const data   = labels.map(b => aggregateAll(fds.filter(f => f.bank === b)).principal);
+  const colors = labels.map(b => BANKS[b].color);
+
+  if (bankChart) bankChart.destroy();
+  const ctx = document.getElementById('bankChart').getContext('2d');
+  bankChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Krishna Bank', 'Satara DC Bank', 'Jayawant Bhosale'],
+      datasets: [{ label: 'Principal (₹)', data, backgroundColor: colors.map(c=>c+'cc'), borderColor: colors, borderWidth: 2, borderRadius: 8 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: v => '₹' + (v>=100000 ? (v/100000).toFixed(1)+'L' : v.toLocaleString('en-IN')), font:{size:10} }, grid: { color: '#f3f4f6' } },
+        x: { ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+function renderHolderChart() {
+  const data   = HOLDERS.map(h => aggregateAll(fds.filter(f => f.holder === h)).principal);
+  const colors = HOLDERS.map(h => HOLDER_COLORS[h]);
+
+  if (holderChart) holderChart.destroy();
+  const ctx = document.getElementById('holderChart').getContext('2d');
+  holderChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: HOLDERS,
+      datasets: [{ data, backgroundColor: colors.map(c=>c+'cc'), borderColor: colors, borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 16 } },
+        tooltip: { callbacks: { label: ctx => ' ' + inr(ctx.parsed) } }
+      },
+      cutout: '60%'
+    }
+  });
+}
+
+/* ============================================================
+   FD LIST PAGE
+   ============================================================ */
+function renderFDList() {
+  const search    = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const bankF     = document.getElementById('filter-bank')?.value   || '';
+  const holderF   = document.getElementById('filter-holder')?.value || '';
+  const sortBy    = document.getElementById('sort-by')?.value       || '';
+
+  let list = fds.filter(fd => {
+    const matchSearch = !search || fd.holder.toLowerCase().includes(search) || fd.bank.toLowerCase().includes(search) || String(fd.amount).includes(search);
+    const matchBank   = !bankF   || fd.bank === bankF;
+    const matchHolder = !holderF || fd.holder === holderF;
+    return matchSearch && matchBank && matchHolder;
+  });
+
+  if (sortBy === 'deposit-asc')  list.sort((a,b) => (parseDate(a.depositDate) || 0) - (parseDate(b.depositDate) || 0));
+  if (sortBy === 'deposit-desc') list.sort((a,b) => (parseDate(b.depositDate) || 0) - (parseDate(a.depositDate) || 0));
+  if (sortBy === 'maturity-asc') list.sort((a,b) => (parseDate(a.maturityDate) || 0) - (parseDate(b.maturityDate) || 0));
+  if (sortBy === 'maturity-desc')list.sort((a,b) => (parseDate(b.maturityDate) || 0) - (parseDate(a.maturityDate) || 0));
+  if (sortBy === 'amount-asc')   list.sort((a,b) => a.amount*a.qty - b.amount*b.qty);
+  if (sortBy === 'amount-desc')  list.sort((a,b) => b.amount*b.qty - a.amount*a.qty);
+
+  const badge = document.getElementById('fds-count-badge');
+  if (badge) badge.textContent = list.length;
+
+  const container = document.getElementById('fd-list-container');
+  if (!container) return;
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <h3>No FD Records Found</h3>
+      <p>${fds.length === 0 ? 'Add your first FD using the + button below.' : 'Try changing your search or filters.'}</p>
+    </div>`;
+    return;
+  }
+
+  const statusLabels = { matured:'Matured', 'maturing-soon':'Maturing Soon', 'this-month':'This Month', upcoming:'Upcoming' };
+  const holderColors = { Rajendra: '#16a34a', Sarang: '#2563eb', Rani: '#d97706' };
+
+  container.innerHTML = list.map(fd => {
+    const { principal, maturity, interest } = calcFD(fd);
+    const status = getMaturityStatus(fd);
+    const diff   = daysDiff(fd.maturityDate);
+    const daysText = diff < 0 ? `${Math.abs(diff)}d ago` : `${diff}d left`;
+    const hColor = holderColors[fd.holder] || '#6b7280';
+    const bColor = BANKS[fd.bank]?.color || '#6b7280';
+    return `
+    <div class="fd-card">
+      <div class="fd-card-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="holder-badge" style="background:${hColor}22;color:${hColor}">${fd.holder}</span>
+          <span class="status-pill status-${status}">${statusLabels[status]}</span>
+        </div>
+        <span style="font-size:.72rem;color:var(--gray-400)">${daysText}</span>
+      </div>
+      <div class="fd-card-body">
+        <div class="fd-detail-row">
+          <span class="lbl">Bank</span>
+          <span class="val" style="color:${bColor}">${fd.bank}</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">Rate</span>
+          <span class="val">${fd.rate}% p.a.</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">Deposit Date</span>
+          <span class="val">${fmtDate(fd.depositDate)}</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">Maturity Date</span>
+          <span class="val">${fmtDate(fd.maturityDate)}</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">FD Amount × Qty</span>
+          <span class="val">${inr(fd.amount)} × ${fd.qty}</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">Total Principal</span>
+          <span class="val fw-700">${inr(principal)}</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">Est. Interest</span>
+          <span class="val text-amber">${inr(interest)}</span>
+        </div>
+        <div class="fd-detail-row">
+          <span class="lbl">Est. Maturity</span>
+          <span class="val text-green fw-700">${inr(maturity)}</span>
+        </div>
+      </div>
+      <div class="fd-card-footer">
+        <button class="btn btn-secondary btn-sm" onclick="fillEditForm('${fd.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="promptDelete('${fd.id}')">🗑️ Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   BANKS PAGE
+   ============================================================ */
+function renderBanks() {
+  const container = document.getElementById('bank-cards-container');
+  container.innerHTML = Object.entries(BANKS).map(([bank, info]) => {
+    const bankFDs = fds.filter(f => f.bank === bank);
+    const agg = aggregateAll(bankFDs);
+    return `
+    <div class="bank-card">
+      <div class="bank-card-header">
+        <div class="bank-logo" style="background:${info.color}">${info.abbr}</div>
+        <div>
+          <div style="font-weight:700;font-size:.95rem">${bank}</div>
+          <div style="font-size:.72rem;color:var(--gray-400)">${bankFDs.length} record(s) · ${agg.count} FD(s)</div>
+        </div>
+        <div style="margin-left:auto;font-size:.75rem;color:${info.color};font-weight:700;">
+          ${info.rates.map(r=>r+'%').join(' / ')}
+        </div>
+      </div>
+      <div class="bank-card-stats">
+        <div class="bstat"><div class="bs-lbl">Total FDs</div><div class="bs-val">${agg.count}</div></div>
+        <div class="bstat"><div class="bs-lbl">Principal</div><div class="bs-val">${inr(agg.principal)}</div></div>
+        <div class="bstat"><div class="bs-lbl">Est. Interest</div><div class="bs-val" style="color:var(--amber)">${inr(agg.interest)}</div></div>
+        <div class="bstat"><div class="bs-lbl">Est. Maturity</div><div class="bs-val" style="color:var(--green)">${inr(agg.maturity)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const gt = aggregateAll(fds);
+  document.getElementById('gt-fds').textContent      = gt.count;
+  document.getElementById('gt-principal').textContent = inr(gt.principal);
+  document.getElementById('gt-interest').textContent  = inr(gt.interest);
+  document.getElementById('gt-maturity').textContent  = inr(gt.maturity);
+}
+
+/* ============================================================
+   HOLDERS PAGE
+   ============================================================ */
+function renderHolders() {
+  const container = document.getElementById('holder-cards-container');
+  const holderColors = { Rajendra: '#16a34a', Sarang: '#2563eb', Rani: '#d97706' };
+  const holderIcons  = { Rajendra: 'RJ', Sarang: 'SG', Rani: 'RN' };
+
+  container.innerHTML = HOLDERS.map(holder => {
+    const hFDs = fds.filter(f => f.holder === holder);
+    const agg  = aggregateAll(hFDs);
+    const color = holderColors[holder];
+    return `
+    <div class="bank-card">
+      <div class="bank-card-header">
+        <div class="bank-logo" style="background:${color}">${holderIcons[holder]}</div>
+        <div>
+          <div style="font-weight:700;font-size:.95rem">${holder}</div>
+          <div style="font-size:.72rem;color:var(--gray-400)">${hFDs.length} record(s) · ${agg.count} FD(s)</div>
+        </div>
+      </div>
+      <div class="bank-card-stats">
+        <div class="bstat"><div class="bs-lbl">Total FDs</div><div class="bs-val">${agg.count}</div></div>
+        <div class="bstat"><div class="bs-lbl">Principal</div><div class="bs-val">${inr(agg.principal)}</div></div>
+        <div class="bstat"><div class="bs-lbl">Est. Interest</div><div class="bs-val" style="color:var(--amber)">${inr(agg.interest)}</div></div>
+        <div class="bstat"><div class="bs-lbl">Est. Maturity</div><div class="bs-val" style="color:var(--green)">${inr(agg.maturity)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const gt = aggregateAll(fds);
+  document.getElementById('ht-fds').textContent      = gt.count;
+  document.getElementById('ht-principal').textContent = inr(gt.principal);
+  document.getElementById('ht-interest').textContent  = inr(gt.interest);
+  document.getElementById('ht-maturity').textContent  = inr(gt.maturity);
+}
+
+/* ============================================================
+   EXPORT / IMPORT
+   ============================================================ */
+function exportCSV() {
+  if (fds.length === 0) { showToast('No FDs to export.', 'error'); return; }
+  const headers = ['Holder','Bank','Rate (%)','Deposit Date','Maturity Date','FD Amount','Quantity','Total Principal','Est Interest','Est Maturity'];
+  const rows = fds.map(fd => {
+    const { principal, maturity, interest } = calcFD(fd);
+    return [fd.holder, fd.bank, fd.rate, fd.depositDate, fd.maturityDate, fd.amount, fd.qty, principal, interest, maturity].join(',');
+  });
+  const csv = [headers.join(','), ...rows].join('\n');
+  downloadFile('fd_manager_export.csv', csv, 'text/csv');
+  showToast('CSV exported!', 'success');
+}
+
+function exportJSON() {
+  if (fds.length === 0) { showToast('No FDs to export.', 'error'); return; }
+  downloadFile('fd_manager_backup.json', JSON.stringify(fds, null, 2), 'application/json');
+  showToast('JSON backup downloaded!', 'success');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error('Invalid format');
+      if (!confirm(`Import ${data.length} FD record(s)? This will REPLACE all current data.`)) return;
+      fds = data;
+      saveToStorage();
+      renderAll();
+      showToast(`Imported ${data.length} FD record(s)!`, 'success');
+    } catch(err) {
+      showToast('Invalid JSON backup file.', 'error');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   EMBEDDED QRCODE GENERATOR LIBRARY (Kazuhiko Arase)
+   ============================================================ */
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+
+/* ============================================================
+   SINGLE QR CODE GENERATION & REAL-TIME SYNC
+   ============================================================ */
+function getSingleQRPayload() {
+  if (!fds || fds.length === 0) return '';
+  const rows = fds.map(f => [
+    f.holder,
+    f.bank,
+    f.rate,
+    fmtDate(f.depositDate),
+    fmtDate(f.maturityDate),
+    f.amount,
+    f.qty
+  ]);
+  return JSON.stringify({ type: 'FD_PORTFOLIO', v: 1, data: rows });
+}
+
+function generateSingleQR() {
+  const container = document.getElementById('qr-container');
+  const countBadge = document.getElementById('qr-count-badge');
+  const noData = document.getElementById('qr-no-data');
+  const wrap = document.getElementById('qr-container-wrap');
+  if (!container) return;
+
+  if (!fds || fds.length === 0) {
+    if (wrap) wrap.style.display = 'none';
+    if (noData) noData.style.display = 'block';
+    if (countBadge) countBadge.textContent = '0 FDs';
+    return;
+  }
+
+  if (wrap) wrap.style.display = 'block';
+  if (noData) noData.style.display = 'none';
+  if (countBadge) countBadge.textContent = fds.length + ' FD' + (fds.length > 1 ? 's' : '');
+
+  try {
+    if (typeof qrcode === 'undefined') {
+      container.innerHTML = '<div style="color:var(--red);font-size:.85rem;padding:20px;">QR engine loading... please retry.</div>';
+      return;
+    }
+    const payload = getSingleQRPayload();
+    const qr = qrcode(0, 'L');
+    qr.addData(payload);
+    qr.make();
+    const svgTag = qr.createSvgTag({ scalable: true, margin: 1 });
+    container.innerHTML = svgTag;
+    const svgEl = container.querySelector('svg');
+    if (svgEl) {
+      svgEl.style.width = '100%';
+      svgEl.style.height = '100%';
+      svgEl.style.display = 'block';
+    }
+  } catch (err) {
+    container.innerHTML = '<div style="color:var(--red);font-size:.82rem;padding:20px;">QR generation error: ' + err.message + '</div>';
+  }
+}
+
+function openQRGenModal() {
+  document.getElementById('qrGenModal').classList.add('open');
+  generateSingleQR();
+}
+
+function closeQRGenModal() {
+  document.getElementById('qrGenModal').classList.remove('open');
+}
+
+/* ============================================================
+   SINGLE QR SCANNER & INSTANT IMPORT (NATIVE WEBRTC + JSQR)
+   ============================================================ */
+let activeMediaStream = null;
+let scanAnimationId = null;
+let isScanningActive = false;
+let lastScannedText = '';
+const scanCanvas = document.createElement('canvas');
+const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+function openScanModal() {
+  document.getElementById('scanModal').classList.add('open');
+  const statusEl = document.getElementById('scanner-status');
+  statusEl.textContent = 'Point camera at the QR code, or upload from gallery';
+  statusEl.style.color = 'var(--gray-400)';
+  document.getElementById('scan-start-btn').style.display = '';
+  document.getElementById('scan-stop-btn').style.display = 'none';
+  document.getElementById('scanner-idle-state').style.display = 'block';
+  document.getElementById('scanner-video').style.display = 'none';
+  document.getElementById('scanner-reticle').style.display = 'none';
+}
+
+function closeScanModal() {
+  try {
+    stopScanner();
+  } catch(e) {
+    console.warn('Error during stopScanner on close:', e);
+  } finally {
+    const modal = document.getElementById('scanModal');
+    if (modal) modal.classList.remove('open');
+  }
+}
+
+async function startScanner() {
+  stopScanner();
+
+  const statusEl = document.getElementById('scanner-status');
+  statusEl.textContent = '📷 Starting camera…';
+  statusEl.style.color = 'var(--blue)';
+
+  const videoEl = document.getElementById('scanner-video');
+  const idleEl = document.getElementById('scanner-idle-state');
+  const reticleEl = document.getElementById('scanner-reticle');
+  const startBtn = document.getElementById('scan-start-btn');
+  const stopBtn = document.getElementById('scan-stop-btn');
+
+  startBtn.style.display = 'none';
+  stopBtn.style.display = '';
+
+  const constraintsList = [
+    {
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    },
+    { video: { facingMode: 'environment' } },
+    { video: true }
+  ];
+
+  let stream = null;
+  for (const c of constraintsList) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(c);
+      if (stream) break;
+    } catch(err) {
+      console.warn('Constraint attempt failed:', c, err);
+    }
+  }
+
+  if (!stream) {
+    statusEl.textContent = '❌ Camera permission needed. Please allow camera access in Settings.';
+    statusEl.style.color = 'var(--red)';
+    startBtn.style.display = '';
+    stopBtn.style.display = 'none';
+    return;
+  }
+
+  activeMediaStream = stream;
+  videoEl.srcObject = stream;
+  videoEl.setAttribute('playsinline', 'true');
+  videoEl.setAttribute('muted', 'true');
+  videoEl.muted = true;
+
+  try {
+    await videoEl.play();
+  } catch(e) {
+    console.warn('video play exception:', e);
+  }
+
+  // Engage continuous autofocus if supported on device hardware
+  try {
+    const track = stream.getVideoTracks()[0];
+    if (track && track.getCapabilities) {
+      const caps = track.getCapabilities();
+      if (caps.focusMode && caps.focusMode.includes('continuous')) {
+        track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+      }
+    }
+  } catch(e) {}
+
+  videoEl.style.display = 'block';
+  reticleEl.style.display = 'flex';
+  idleEl.style.display = 'none';
+
+  statusEl.textContent = '🔍 Center the QR code inside the green frame';
+  statusEl.style.color = 'var(--gray-400)';
+
+  isScanningActive = true;
+  requestAnimationFrame(scanVideoFrame);
+}
+
+function stopScanner() {
+  isScanningActive = false;
+  if (scanAnimationId) {
+    cancelAnimationFrame(scanAnimationId);
+    scanAnimationId = null;
+  }
+
+  if (activeMediaStream) {
+    try {
+      activeMediaStream.getTracks().forEach(track => {
+        try { track.stop(); } catch(e) {}
+      });
+    } catch(e) {}
+    activeMediaStream = null;
+  }
+
+  const videoEl = document.getElementById('scanner-video');
+  if (videoEl) {
+    try {
+      videoEl.pause();
+      videoEl.srcObject = null;
+    } catch(e) {}
+    videoEl.style.display = 'none';
+  }
+
+  const reticleEl = document.getElementById('scanner-reticle');
+  if (reticleEl) reticleEl.style.display = 'none';
+
+  const idleEl = document.getElementById('scanner-idle-state');
+  if (idleEl) idleEl.style.display = 'block';
+
+  const startBtn = document.getElementById('scan-start-btn');
+  const stopBtn = document.getElementById('scan-stop-btn');
+  if (startBtn) startBtn.style.display = '';
+  if (stopBtn) stopBtn.style.display = 'none';
+}
+
+let lastScanTimestamp = 0;
+async function scanVideoFrame(timestamp) {
+  if (!isScanningActive) return;
+
+  const videoEl = document.getElementById('scanner-video');
+  if (videoEl && videoEl.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    if (!timestamp || timestamp - lastScanTimestamp > 80) {
+      lastScanTimestamp = timestamp || performance.now();
+
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      if (vw > 0 && vh > 0) {
+        // Fast path 1: Native BarcodeDetector API (C++ native hardware decoding)
+        if ('BarcodeDetector' in window) {
+          try {
+            if (!window._nativeBarcodeDetector) {
+              window._nativeBarcodeDetector = new BarcodeDetector({ formats: ['qr_code'] });
+            }
+            const codes = await window._nativeBarcodeDetector.detect(videoEl);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              handleScannedResult(codes[0].rawValue);
+              return;
+            }
+          } catch(e) {}
+        }
+
+        // Fast path 2: jsQR fallback
+        if (typeof jsQR !== 'undefined') {
+          const scale = Math.min(1, 640 / Math.max(vw, vh));
+          const cw = Math.floor(vw * scale);
+          const ch = Math.floor(vh * scale);
+          if (scanCanvas.width !== cw || scanCanvas.height !== ch) {
+            scanCanvas.width = cw;
+            scanCanvas.height = ch;
+          }
+          scanCtx.drawImage(videoEl, 0, 0, cw, ch);
+          const imgData = scanCtx.getImageData(0, 0, cw, ch);
+          const code = jsQR(imgData.data, cw, ch, { inversionAttempts: 'dontInvert' });
+          if (code && code.data) {
+            handleScannedResult(code.data);
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  scanAnimationId = requestAnimationFrame(scanVideoFrame);
+}
+
+function handleScannedResult(text) {
+  if (!text) return;
+  stopScanner();
+  try {
+    if (navigator.vibrate) navigator.vibrate(60);
+  } catch(e) {}
+  onSingleQRScanned(text);
+}
+
+/* ============================================================
+   FAST GALLERY QR SCANNER (SUB-SECOND DECODING)
+   ============================================================ */
+async function onGalleryFileSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById('scanner-status');
+  statusEl.textContent = '⚡ Analyzing image from gallery…';
+  statusEl.style.color = 'var(--blue)';
+
+  stopScanner();
+
+  try {
+    const text = await scanImageFile(file);
+    if (text) {
+      statusEl.textContent = '✓ QR Code detected!';
+      statusEl.style.color = 'var(--green)';
+      handleScannedResult(text);
+    } else {
+      statusEl.textContent = '❌ No QR code detected in this photo. Please choose a clear, well-lit photo of the QR code.';
+      statusEl.style.color = 'var(--red)';
+    }
+  } catch(err) {
+    statusEl.textContent = '❌ Scan error: ' + (err.message || 'Could not process image');
+    statusEl.style.color = 'var(--red)';
+  } finally {
+    event.target.value = '';
+  }
+}
+
+function scanImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const blobUrl = URL.createObjectURL(file);
+
+    img.onload = async () => {
+      URL.revokeObjectURL(blobUrl);
+      try {
+        // Fast multi-scale scan: 800px first (15ms resize, instant decode)
+        let result = await tryDecodeCanvas(img, 800);
+        if (!result && Math.max(img.width, img.height) > 1000) {
+          result = await tryDecodeCanvas(img, 1200);
+        }
+        if (!result && Math.max(img.width, img.height) > 1600) {
+          result = await tryDecodeCanvas(img, 1600);
+        }
+        resolve(result);
+      } catch(e) {
+        reject(e);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(blobUrl);
+      reject(new Error('Unable to read image file'));
+    };
+
+    img.src = blobUrl;
+  });
+}
+
+async function tryDecodeCanvas(img, maxDim) {
+  let w = img.width;
+  let h = img.height;
+  if (w > maxDim || h > maxDim) {
+    if (w > h) {
+      h = Math.round((h * maxDim) / w);
+      w = maxDim;
+    } else {
+      w = Math.round((w * maxDim) / h);
+      h = maxDim;
+    }
+  }
+
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, w, h);
+
+  // 1. Native BarcodeDetector (instant C++ hardware decoding)
+  if ('BarcodeDetector' in window) {
+    try {
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      const barcodes = await detector.detect(c);
+      if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+        return barcodes[0].rawValue;
+      }
+    } catch(e) {}
+  }
+
+  // 2. jsQR (pure JS engine)
+  if (typeof jsQR !== 'undefined') {
+    const imgData = cx.getImageData(0, 0, w, h);
+    let code = jsQR(imgData.data, w, h, { inversionAttempts: 'dontInvert' });
+    if (code && code.data) return code.data;
+
+    code = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+    if (code && code.data) return code.data;
+  }
+
+  return null;
+}
+
+function unpackFDData(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch(e) {
+    throw new Error('Not a valid JSON payload');
+  }
+
+  if (parsed && parsed.type === 'FD_PORTFOLIO' && Array.isArray(parsed.data)) {
+    return parsed.data.map(item => ({
+      id: uid(),
+      holder: item[0],
+      bank: item[1],
+      rate: Number(item[2]),
+      depositDate: item[3],
+      maturityDate: item[4],
+      amount: Number(item[5]),
+      qty: Number(item[6]) || 1,
+      createdAt: Date.now()
+    }));
+  }
+
+  if (Array.isArray(parsed) && parsed.length > 0 && Array.isArray(parsed[0])) {
+    return parsed.map(item => ({
+      id: uid(),
+      holder: item[0],
+      bank: item[1],
+      rate: Number(item[2]),
+      depositDate: item[3],
+      maturityDate: item[4],
+      amount: Number(item[5]),
+      qty: Number(item[6]) || 1,
+      createdAt: Date.now()
+    }));
+  }
+
+  if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
+    return parsed.map(item => ({
+      id: item.id || uid(),
+      holder: item.holder,
+      bank: item.bank,
+      rate: Number(item.rate),
+      depositDate: item.depositDate,
+      maturityDate: item.maturityDate,
+      amount: Number(item.amount),
+      qty: Number(item.qty) || 1,
+      createdAt: item.createdAt || Date.now()
+    }));
+  }
+
+  throw new Error('Unrecognized format');
+}
+
+let pendingImportList = null;
+
+function onSingleQRScanned(text) {
+  if (text === lastScannedText) return;
+  lastScannedText = text;
+  setTimeout(() => { lastScannedText = ''; }, 2000);
+
+  try {
+    const importedList = unpackFDData(text);
+    if (!importedList || importedList.length === 0) {
+      const statusEl = document.getElementById('scanner-status');
+      if (statusEl) {
+        statusEl.textContent = '⚠️ QR code contains no FD records.';
+        statusEl.style.color = 'var(--amber)';
+      }
+      return;
+    }
+
+    // Stop scanner immediately upon valid detection
+    stopScanner();
+
+    // Store the validated list in pending variable
+    pendingImportList = importedList;
+
+    // Calculate dynamic values directly from scanned records
+    const count = importedList.length;
+    const totalPrincipal = importedList.reduce((sum, f) => sum + (f.amount * f.qty), 0);
+
+    // Update dynamic modal fields
+    const countEl = document.getElementById('import-fd-count');
+    const amountEl = document.getElementById('import-investment-amount');
+    if (countEl) countEl.textContent = count;
+    if (amountEl) amountEl.textContent = inr(totalPrincipal);
+
+    // Close camera/scanner modal
+    closeScanModal();
+
+    // Show the custom premium confirmation modal
+    openImportConfirmModal();
+  } catch(e) {
+    const statusEl = document.getElementById('scanner-status');
+    if (statusEl) {
+      statusEl.textContent = '⚠️ Scanned code is not an FD Portfolio QR.';
+      statusEl.style.color = 'var(--amber)';
+    }
+  }
+}
+
+function openImportConfirmModal() {
+  const modal = document.getElementById('qrImportConfirmModal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeImportConfirmModal() {
+  const modal = document.getElementById('qrImportConfirmModal');
+  if (modal) modal.classList.remove('open');
+  pendingImportList = null;
+}
+
+function executePortfolioImport() {
+  if (!pendingImportList || pendingImportList.length === 0) {
+    closeImportConfirmModal();
+    return;
+  }
+
+  const count = pendingImportList.length;
+  fds = pendingImportList;
+  saveToStorage();
+  renderAll();
+
+  closeImportConfirmModal();
+  showToast('Successfully transferred ' + count + ' FD' + (count > 1 ? 's' : '') + '! ✓', 'success');
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg, type = 'default') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+  toast.innerHTML = (type==='success'?'✓ ':type==='error'?'✕ ':'') + msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+/* ============================================================
+   DATE PICKER INITIALIZATION & INPUT MASK
+   ============================================================ */
+function setupDateInputMask(input) {
+  input.addEventListener('input', function(e) {
+    if (e.inputType && e.inputType.startsWith('delete')) return;
+    let v = this.value.replace(/\D/g, '').slice(0, 8);
+    if (v.length >= 5) {
+      this.value = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+    } else if (v.length >= 3) {
+      this.value = v.slice(0, 2) + '/' + v.slice(2);
+    } else {
+      this.value = v;
+    }
+    updateTotalPrincipal();
+  });
+}
+
+function initDatePickers() {
+  const depEl = document.getElementById('f-deposit-date');
+  const matEl = document.getElementById('f-maturity-date');
+  if (depEl) setupDateInputMask(depEl);
+  if (matEl) setupDateInputMask(matEl);
+
+  if (typeof flatpickr !== 'undefined') {
+    fpDeposit = flatpickr("#f-deposit-date", {
+      dateFormat: "d/m/Y",
+      allowInput: true,
+      onChange: () => updateTotalPrincipal()
+    });
+    fpMaturity = flatpickr("#f-maturity-date", {
+      dateFormat: "d/m/Y",
+      allowInput: true,
+      onChange: () => updateTotalPrincipal()
+    });
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+initDatePickers();
+loadFromStorage();
+renderAll();
+
+// Close modals on overlay click
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteModal();
+});
+document.getElementById('qrGenModal').addEventListener('click', function(e) {
+  if (e.target === this) closeQRGenModal();
+});
+document.getElementById('scanModal').addEventListener('click', function(e) {
+  if (e.target === this) closeScanModal();
+});
+document.getElementById('qrImportConfirmModal').addEventListener('click', function(e) {
+  if (e.target === this) closeImportConfirmModal();
+});
+</script>
+</body>
+</html>

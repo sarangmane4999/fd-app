@@ -1,0 +1,46 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+
+      - name: Initialize & Sync iOS Project
+        run: |
+          npx cap init "SRR FD'S" "com.fdmanager.app" --web-dir "web_ios_deploy"
+          npx cap add ios
+
+      - name: Build Xcode Project
+        run: |
+          cd ios/App
+          xcodebuild clean build -workspace App.xcworkspace -scheme App -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+      - name: Package Payload to IPA
+        run: |
+          mkdir -p build/Payload
+          cp -r ~/Library/Developer/Xcode/DerivedData/App-*/Build/Products/Debug-iphoneos/App.app build/Payload/
+          cd build
+          zip -r SRR-FDS-debug.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SRR-FDS-debug-ipa
+          path: build/SRR-FDS-debug.ipa

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SRR FD'S — App Logo Design Showcase (10 Concepts)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #16a34a;
+    --green-dark: #064e3b;
+    --bg: #0b0f17;
+    --card-bg: #131b26;
+    --border: #233044;
+    --text: #f3f4f6;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 20px 80px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  
+  /* Header */
+  .header { text-align: center; margin-bottom: 40px; }
+  .badge {
+    display: inline-block; padding: 4px 14px;
+    background: rgba(22, 163, 74, 0.15); border: 1px solid rgba(22, 163, 74, 0.4);
+    color: #4ade80; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  p.subtitle { color: var(--muted); font-size: 0.95rem; max-width: 650px; margin: 0 auto; }
+
+  /* 3D Special Feature Banner */
+  .feature-banner {
+    background: linear-gradient(135deg, #064e3b 0%, #1e293b 100%);
+    border: 1px solid #10b981; border-radius: 18px; padding: 20px 24px;
+    margin-bottom: 36px; display: flex; align-items: center; gap: 24px;
+    flex-wrap: wrap; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .feature-img { width: 100px; height: 100px; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); object-fit: cover; }
+  .feature-info { flex: 1; min-width: 260px; }
+  .feature-info h3 { font-size: 1.15rem; color: #fef08a; margin-bottom: 4px; }
+  .feature-info p { font-size: 0.85rem; color: #cbd5e1; }
+
+  /* Grid of 10 Logos */
+  .logo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+  }
+  .logo-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.25s ease;
+    position: relative;
+    cursor: pointer;
+  }
+  .logo-card:hover {
+    border-color: #10b981;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.18);
+  }
+  .card-num {
+    position: absolute; top: 14px; left: 16px;
+    font-size: 0.75rem; font-weight: 800;
+    color: var(--muted); background: rgba(255,255,255,0.06);
+    padding: 3px 9px; border-radius: 6px;
+  }
+  .logo-preview-box {
+    width: 140px; height: 140px;
+    margin: 16px auto 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-preview-box img {
+    width: 100%; height: 100%; border-radius: 30px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    transition: transform 0.2s;
+  }
+  .logo-card:hover .logo-preview-box img {
+    transform: scale(1.05);
+  }
+  .logo-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .logo-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; min-height: 48px; }
+  .select-btn {
+    width: 100%; padding: 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    color: var(--text); font-family: inherit; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .logo-card:hover .select-btn {
+    background: var(--green); border-color: var(--green); color: #fff;
+  }
+
+  /* Interactive Live Preview Modal */
+  .preview-section {
+    margin-top: 50px; background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center;
+  }
+  .preview-section h2 { font-size: 1.25rem; margin-bottom: 8px; }
+  .preview-section p { font-size: 0.85rem; color: var(--muted); margin-bottom: 24px; }
+  .mockup-row { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
+  .phone-mockup {
+    width: 190px; height: 360px; background: #000; border: 4px solid #334155;
+    border-radius: 32px; padding: 16px 12px; position: relative;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.6); display: flex; flex-direction: column;
+  }
+  .phone-screen {
+    flex: 1; border-radius: 20px; background: #0f172a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px; gap: 6px;
+  }
+  .phone-app-icon {
+    width: 64px; height: 64px; border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+  }
+  .phone-app-label { font-size: 0.75rem; font-weight: 600; color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="badge">SRR FD'S — Visual Identity</div>
+    <h1>Choose Your App Logo</h1>
+    <p class="subtitle">Here are 10 distinct, professional, pure-symbol logos crafted for your Fixed Deposit portfolio app. As requested, no text appears inside the logos.</p>
+  </div>
+
+  <!-- 3D Special Photorealistic Edition -->
+  <div class="feature-banner">
+    <img src="logos/logo_3d_vault.jpg" alt="3D Photorealistic Vault" class="feature-img"/>
+    <div class="feature-info">
+      <div style="font-size:0.7rem;font-weight:700;color:#4ade80;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;">Special 3D Render Edition</div>
+      <h3>Option 1A: Ultra-Realistic 3D Embossed Vault</h3>
+      <p>Studio-rendered 3D metallic bank safe door with a sculpted gold Rupee emblem on rich emerald green. Perfect for a modern Play Store appearance.</p>
+    </div>
+  </div>
+
+  <!-- The 10 Logo Options -->
+  <div class="logo-grid">
+
+    <!-- Option 1 -->
+    <div class="logo-card" onclick="setPreview('logos/logo1.svg', 'The Sovereign Vault')">
+      <span class="card-num">#1</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo1.svg" alt="Logo 1"/>
+      </div>
+      <div class="logo-title">The Sovereign Vault</div>
+      <div class="logo-desc">Heavy concentric titanium & gold bank vault door with 8 radial locking bolts and center wheel. Unbreakable security.</div>
+      <button class="select-btn">Preview #1</button>
+    </div>
+
+    <!-- Option 2 -->
+    <div class="logo-card" onclick="setPreview('logos/logo2.svg', 'The Golden Rupee Shield')">
+      <span class="card-num">#2</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo2.svg" alt="Logo 2"/>
+      </div>
+      <div class="logo-title">The Golden Rupee Shield</div>
+      <div class="logo-desc">Protective medieval-meets-fintech emerald shield bordered in polished gold with an embossed sculptural ₹ symbol.</div>
+      <button class="select-btn">Preview #2</button>
+    </div>
+
+    <!-- Option 3 -->
+    <div class="logo-card" onclick="setPreview('logos/logo3.svg', 'The Tri-Pillar Temple')">
+      <span class="card-num">#3</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo3.svg" alt="Logo 3"/>
+      </div>
+      <div class="logo-title">The Tri-Pillar Temple</div>
+      <div class="logo-desc">Three stately architectural columns (representing Rajendra, Sarang, Rani) supporting a roof of compounding interest.</div>
+      <button class="select-btn">Preview #3</button>
+    </div>
+
+    <!-- Option 4 -->
+    <div class="logo-card" onclick="setPreview('logos/logo4.svg', 'The Compounding Mandala')">
+      <span class="card-num">#4</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo4.svg" alt="Logo 4"/>
+      </div>
+      <div class="logo-title">The Compounding Mandala</div>
+      <div class="logo-desc">Sacred geometry 6-petal geometric bloom in radiant gold, symbolizing compounding wealth and annual dividend yield.</div>
+      <button class="select-btn">Preview #4</button>
+    </div>
+
+    <!-- Option 5 -->
+    <div class="logo-card" onclick="setPreview('logos/logo5.svg', 'The Fintech Cyber-Lock')">
+      <span class="card-num">#5</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo5.svg" alt="Logo 5"/>
+      </div>
+      <div class="logo-title">The Fintech Cyber-Lock</div>
+      <div class="logo-desc">Sleek modern padlock with frosted emerald body, gold shackle, and an illuminated diamond keyhole for locked-in returns.</div>
+      <button class="select-btn">Preview #5</button>
+    </div>
+
+    <!-- Option 6 -->
+    <div class="logo-card" onclick="setPreview('logos/logo6.svg', 'Ascending Coin Stack & Star')">
+      <span class="card-num">#6</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo6.svg" alt="Logo 6"/>
+      </div>
+      <div class="logo-title">Ascending Coins &amp; Star</div>
+      <div class="logo-desc">Staircase of layered 3D gold deposit coins with an upward trajectory curve leading to an 8-point maturity star.</div>
+      <button class="select-btn">Preview #6</button>
+    </div>
+
+    <!-- Option 7 -->
+    <div class="logo-card" onclick="setPreview('logos/logo7.svg', 'The Trinity Borromean Rings')">
+      <span class="card-num">#7</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo7.svg" alt="Logo 7"/>
+      </div>
+      <div class="logo-title">The Trinity Rings</div>
+      <div class="logo-desc">Three interlocking continuous Möbius rings in gold, emerald, and sapphire blue representing the 3 holders &amp; 3 banks.</div>
+      <button class="select-btn">Preview #7</button>
+    </div>
+
+    <!-- Option 8 -->
+    <div class="logo-card" onclick="setPreview('logos/logo8.svg', 'The Hexagonal Vault')">
+      <span class="card-num">#8</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo8.svg" alt="Logo 8"/>
+      </div>
+      <div class="logo-title">The Hexagonal Vault</div>
+      <div class="logo-desc">3D faceted hexagon with beveled metallic facets and a central precision vault dial with a diamond safety core.</div>
+      <button class="select-btn">Preview #8</button>
+    </div>
+
+    <!-- Option 9 -->
+    <div class="logo-card" onclick="setPreview('logos/logo9.svg', 'The Upward Yield Vector')">
+      <span class="card-num">#9</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo9.svg" alt="Logo 9"/>
+      </div>
+      <div class="logo-title">The Upward Yield Vector</div>
+      <div class="logo-desc">Dynamic multi-tiered golden chevron wings ascending through a circular compass, symbolizing guaranteed high yields.</div>
+      <button class="select-btn">Preview #9</button>
+    </div>
+
+    <!-- Option 10 -->
+    <div class="logo-card" onclick="setPreview('logos/logo10.svg', 'The Sovereign Crown & Safe')">
+      <span class="card-num">#10</span>
+      <div class="logo-preview-box">
+        <img src="logos/logo10.svg" alt="Logo 10"/>
+      </div>
+      <div class="logo-title">The Sovereign Crown</div>
+      <div class="logo-desc">Imperial 3-peaked gold crown with 3 gemstone pearls sitting atop a vault plinth, representing prestigious portfolio mastery.</div>
+      <button class="select-btn">Preview #10</button>
+    </div>
+
+  </div>
+
+  <!-- Live Phone Mockup Preview -->
+  <div class="preview-section">
+    <h2>📱 Live Phone Homescreen Preview</h2>
+    <p id="preview-label">Showing: The Sovereign Vault (#1)</p>
+    <div class="mockup-row">
+      <div class="phone-mockup">
+        <div style="font-size:0.6rem;text-align:center;color:#64748b;margin-bottom:8px;">10:00 • 4G</div>
+        <div class="phone-screen">
+          <img id="mockup-img" src="logos/logo1.svg" class="phone-app-icon" alt="Selected Logo"/>
+          <div class="phone-app-label">SRR FD'S</div>
+        </div>
+        <div style="font-size:0.6rem;text-align:center;color:#64748b;margin-top:8px;">━━━━━</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function setPreview(src, name) {
+  document.getElementById('mockup-img').src = src;
+  document.getElementById('preview-label').textContent = 'Showing: ' + name;
+  window.scrollTo({ top: document.querySelector('.preview-section').offsetTop - 40, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Build artifacts & compiled packages
+*.apk
+*.aab
+*.ipa
+*.zip
+
+# Android / Gradle build outputs & local config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+
+# Node & web build
+node_modules/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
