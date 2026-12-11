@@ -1,4 +1,4 @@
-# SRR FD'S — Fixed Deposit Portfolio Manager
+# FD MANAGER — Fixed Deposit Portfolio Manager
 
 [![HTML5](https://img.shields.io/badge/HTML5-PWA-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS3](https://img.shields.io/badge/CSS3-Mobile_First-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -14,7 +14,7 @@
 
 ## Project Description
 
-**SRR FD'S** helps families and individuals track Fixed Deposits across multiple banks and account holders in one clean interface. It calculates quarterly compounded interest and projected maturity values, flags upcoming and matured deposits, visualizes bank-wise allocations, and lets users transfer backups across devices completely offline via QR codes — with zero backend server required.
+**FD MANAGER** helps individuals and families track Fixed Deposits across multiple banks and account holders in one clean interface. Any user can add their own banks (with optional default interest rates) and FD holders, calculate quarterly compounded interest and projected maturity values, flag upcoming and matured deposits, visualize bank-wise and holder-wise allocations, and transfer backups across devices completely offline via QR codes — with zero backend server required.
 
 ---
 
@@ -33,9 +33,11 @@
 ## Key Features
 
 - **Portfolio Overview Dashboard**: Displays total FDs, total principal, quarterly compounded interest estimates, and total maturity value at a glance.
-- **Maturity Tracker**: Automatically categorizes deposits into *Matured*, *Maturing Soon (≤ 30 days)*, *This Month*, and *Upcoming*.
+- **Clean Start with Custom Banks & Holders**: Opens cleanly with zero preloaded personal records so every user can add, rename, color-code, and manage their own banks (with optional default rates) and FD holders.
+- **Editable Interest Rates**: Auto-fills a bank's configured default rate while remaining editable per deposit.
+- **Maturity Tracker**: Automatically categorizes deposits into *Matured*, *Maturing Soon (≤ 30 days)*, *This Month*, and *Upcoming* with color-consistent filtering.
 - **Multi-Holder & Bank Analytics**: Filter deposits by holder or bank and inspect visual principal distribution with Chart.js.
-- **QR Code Sync & Backup**: Export your entire FD portfolio as QR data and scan/import it on another phone offline using `jsQR`.
+- **QR Code Sync & Backup**: Export your entire FD portfolio as QR data and scan/import it via camera or gallery image (`jsQR`) with a dynamic confirmation modal that auto-registers imported banks and holders.
 - **Cross-Platform Mobile Packaging**: Includes both a custom native Android WebView wrapper (`android/`) with file/camera permissions and a macOS GitHub Actions workflow (`.github/workflows/build-ios.yml`) that packages an unsigned iOS `.ipa` from `web_ios_deploy/`.
 
 ---
@@ -43,13 +45,13 @@
 ## Screenshots & Demo
 
 ### Portfolio Overview Dashboard
-![SRR FD'S Dashboard](screenshots/dashboard.png)
+![FD MANAGER Dashboard](screenshots/dashboard.png)
 
 ---
 
 ## Keyboard Shortcuts
 
-SRR FD'S is designed for touch and mouse navigation across mobile and desktop browsers; no custom keyboard shortcuts are required.
+FD MANAGER is designed for touch and mouse navigation across mobile and desktop browsers; no custom keyboard shortcuts are required.
 
 ---
 

@@ -20,22 +20,27 @@ jobs:
       - name: Install Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@^6.2.0 @capacitor/cli@^6.2.4 @capacitor/ios@^6.2.4
 
       - name: Initialize & Sync iOS Project
         run: |
           npx cap init "FD MANAGER" "com.fdmanager.app" --web-dir "web_ios_deploy"
           npx cap add ios
 
+      - name: Configure iOS Camera & Photo Permissions
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Camera access is used to scan FD portfolio QR codes'" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Photo library access is used to import QR code images'" ios/App/App/Info.plist || true
+
       - name: Build Xcode Project
         run: |
           cd ios/App
-          xcodebuild clean build -workspace App.xcworkspace -scheme App -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          xcodebuild clean build -workspace App.xcworkspace -scheme App -configuration Debug -destination generic/platform=iOS -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
 
       - name: Package Payload to IPA
         run: |
           mkdir -p build/Payload
-          cp -r ~/Library/Developer/Xcode/DerivedData/App-*/Build/Products/Debug-iphoneos/App.app build/Payload/
+          cp -r ios/App/build/DerivedData/Build/Products/Debug-iphoneos/App.app build/Payload/
           cd build
           zip -r FD-Manager-debug.ipa Payload
 
